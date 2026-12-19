@@ -1,0 +1,292 @@
+diff --git a/crates/nartya-core/src/session.rs b/crates/nartya-core/src/session.rs
+index 45e137c..4562889 100644
+--- a/crates/nartya-core/src/session.rs
++++ b/crates/nartya-core/src/session.rs
+@@ -56,7 +56,7 @@ fn restrict_permissions(dir: &Path, file: &Path) {
+ impl SharedSession {
+     /// `base` : parent commun des dossiers de données de chaque app.
+     pub fn init(base: &Path) -> Self {
+-        let dir = base.join("Nartya").join("shared");
++        let dir = base.join("Projecteur").join("shared");
+         let _ = fs::create_dir_all(&dir);
+         let file = dir.join(SESSION_FILE);
+         restrict_permissions(&dir, &file);
+diff --git a/src-tauri/src/deep_link.rs b/src-tauri/src/deep_link.rs
+index cae400d..3c92080 100644
+--- a/src-tauri/src/deep_link.rs
++++ b/src-tauri/src/deep_link.rs
+@@ -3,7 +3,7 @@ use tauri::{AppHandle, Emitter, Manager};
+ use crate::state::AppState;
+ use crate::window;
+ 
+-const PREFIX: &str = "nartya://";
++const PREFIX: &str = "projecteur://";
+ const MAX_LEN: usize = 2048;
+ 
+ #[derive(Debug, PartialEq)]
+@@ -14,7 +14,7 @@ enum Link {
+ 
+ /// Par deep-link ou par le serveur loopback (voie par défaut).
+ fn is_auth_callback(url: &str) -> bool {
+-    if url.starts_with("nartya://auth-callback") {
++    if url.starts_with("projecteur://auth-callback") {
+         return true;
+     }
+     url::Url::parse(url)
+@@ -26,7 +26,7 @@ fn first_segment(s: &str) -> &str {
+     s.split(['?', '#', '/']).next().unwrap_or("")
+ }
+ 
+-/// `nartya://[open/]anime/<slug>`, `u/<handle>` ou `party/<code>` → route de l'app, sinon `None`.
++/// `projecteur://[open/]anime/<slug>`, `u/<handle>` ou `party/<code>` → route de l'app, sinon `None`.
+ fn parse_navigation(url: &str) -> Option<String> {
+     let mut path = url.strip_prefix(PREFIX)?;
+     if let Some(rest) = path.strip_prefix("open/") {
+@@ -106,30 +106,30 @@ mod tests {
+     #[test]
+     fn route_anime() {
+         assert_eq!(
+-            parse_navigation("nartya://anime/one-piece"),
++            parse_navigation("projecteur://anime/one-piece"),
+             Some("/anime/one-piece".into())
+         );
+         assert_eq!(
+-            parse_navigation("nartya://open/anime/naruto?x=1"),
++            parse_navigation("projecteur://open/anime/naruto?x=1"),
+             Some("/anime/naruto".into())
+         );
+-        assert_eq!(parse_navigation("nartya://anime/"), None);
++        assert_eq!(parse_navigation("projecteur://anime/"), None);
+     }
+ 
+     #[test]
+     fn route_profil_nettoie_le_pseudo() {
+         assert_eq!(
+-            parse_navigation("nartya://u/Zeleff_01"),
++            parse_navigation("projecteur://u/Zeleff_01"),
+             Some("/u/Zeleff_01".into())
+         );
+-        assert_eq!(parse_navigation("nartya://u/a-b.c"), Some("/u/abc".into()));
+-        assert_eq!(parse_navigation("nartya://u/../x"), None);
++        assert_eq!(parse_navigation("projecteur://u/a-b.c"), Some("/u/abc".into()));
++        assert_eq!(parse_navigation("projecteur://u/../x"), None);
+     }
+ 
+     #[test]
+     fn route_party_en_majuscules() {
+         assert_eq!(
+-            parse_navigation("nartya://party/ab12cd"),
++            parse_navigation("projecteur://party/ab12cd"),
+             Some("/party/AB12CD".into())
+         );
+     }
+@@ -137,7 +137,7 @@ mod tests {
+     #[test]
+     fn retire_les_caracteres_dangereux() {
+         assert_eq!(
+-            parse_navigation("nartya://anime/<script>alert(1)"),
++            parse_navigation("projecteur://anime/<script>alert(1)"),
+             Some("/anime/scriptalert(1)".into())
+         );
+     }
+@@ -145,26 +145,26 @@ mod tests {
+     #[test]
+     fn schema_inconnu_ou_chemin_inconnu() {
+         assert_eq!(parse_navigation("https://nartya.app/anime/x"), None);
+-        assert_eq!(parse_navigation("nartya://settings"), None);
++        assert_eq!(parse_navigation("projecteur://settings"), None);
+     }
+ 
+     #[test]
+     fn callback_oauth() {
+-        assert!(is_auth_callback("nartya://auth-callback#access_token=x"));
++        assert!(is_auth_callback("projecteur://auth-callback#access_token=x"));
+         assert!(is_auth_callback(
+             "http://127.0.0.1:41234/auth-callback?code=1"
+         ));
+         assert!(!is_auth_callback("http://localhost:41234/auth-callback"));
+-        assert!(!is_auth_callback("nartya://anime/x"));
++        assert!(!is_auth_callback("projecteur://anime/x"));
+     }
+ 
+     #[test]
+     fn classement() {
+-        assert_eq!(classify("nartya://auth-callback"), Some(Link::AuthCallback));
++        assert_eq!(classify("projecteur://auth-callback"), Some(Link::AuthCallback));
+         assert_eq!(
+-            classify("nartya://anime/a"),
++            classify("projecteur://anime/a"),
+             Some(Link::Navigate("/anime/a".into()))
+         );
+-        assert_eq!(classify("nartya://rien"), None);
++        assert_eq!(classify("projecteur://rien"), None);
+     }
+ }
+diff --git a/src-tauri/src/lib.rs b/src-tauri/src/lib.rs
+index 0a88cd6..db7b254 100644
+--- a/src-tauri/src/lib.rs
++++ b/src-tauri/src/lib.rs
+@@ -112,20 +112,8 @@ pub fn run() {
+                 let _ = notify.emit_to("main", "session:changed", value);
+             });
+ 
+-            // Sans session, le Hub s'ouvre d'abord et la fenêtre attend la connexion, plutôt qu'un
+-            // écran « va dans le Hub » sous le Hub.
+-            let has_session = session.get("nartya-auth").is_some();
+-            let offline_at_boot = !has_session && !is_online();
+-            let mut deferred = false;
+-            if !hub::is_managed() && !offline_at_boot {
+-                if has_session {
+-                    let s = session.clone();
+-                    std::thread::spawn(move || hub::ensure_running(&s));
+-                } else if hub::resolve_exe(&session).is_some() {
+-                    deferred = true;
+-                    hub::launch(&session, hub::Mode::Visible);
+-                }
+-            }
++            // Projecteur gère sa propre session et affiche sa fenêtre immédiatement.
++            let deferred = false;
+             handle.state::<state::AppState>().set_defer_reveal(deferred);
+ 
+             // Même canal que le deep-link.
+@@ -137,7 +125,7 @@ pub fn run() {
+             }
+             // Même dossier de données qu'Electron (`%APPDATA%\nartya`) : les téléchargements
+             // faits avec l'une ou l'autre coque restent dans la même bibliothèque.
+-            let data_dir = app.path().config_dir()?.join("nartya");
++            let data_dir = app.path().config_dir()?.join("projecteur");
+             let (doc, default_root, root) = downloads::open_root(&data_dir);
+             let (parts, service) = tauri::async_runtime::block_on(stream::start(root.clone()));
+             // Le cœur lance des tâches Tokio : les constructeurs s'exécutent dans le runtime de Tauri.
+@@ -175,7 +163,7 @@ pub fn run() {
+                 }
+             }
+ 
+-            let import = migrate::init_script(&app.path().config_dir()?.join("nartya"));
++            let import = migrate::init_script(&app.path().config_dir()?.join("projecteur"));
+             window::create_main(&handle, import)?;
+             window::schedule_reveal_fallback(&handle, deferred);
+             Ok(())
+diff --git a/src-tauri/src/window.rs b/src-tauri/src/window.rs
+index 861936a..e27d197 100644
+--- a/src-tauri/src/window.rs
++++ b/src-tauri/src/window.rs
+@@ -55,7 +55,7 @@ fn is_app_url(url: &url::Url) -> bool {
+ pub fn create_main(app: &AppHandle, init_script: Option<String>) -> tauri::Result<WebviewWindow> {
+     let opener = app.clone();
+     let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
+-        .title("Nartya")
++        .title("Projecteur")
+         .inner_size(MIN_WIDTH, 880.0)
+         // En dessous, la barre d'outils des épisodes passe sur deux lignes.
+         .min_inner_size(MIN_WIDTH, MIN_HEIGHT)
+diff --git a/src-tauri/tauri.bundle.conf.json b/src-tauri/tauri.bundle.conf.json
+index f94a085..8ef0356 100644
+--- a/src-tauri/tauri.bundle.conf.json
++++ b/src-tauri/tauri.bundle.conf.json
+@@ -1,8 +1,7 @@
+ {
+-  "mainBinaryName": "Nartya",
++  "mainBinaryName": "Projecteur",
+   "bundle": {
+     "active": true,
+-    "publisher": "NartyaTeam",
+-    "homepage": "https://nartya.app"
++    "publisher": "Projecteur"
+   }
+ }
+diff --git a/src-tauri/tauri.bundle.windows.conf.json b/src-tauri/tauri.bundle.windows.conf.json
+index 1ebd57f..f97d8b5 100644
+--- a/src-tauri/tauri.bundle.windows.conf.json
++++ b/src-tauri/tauri.bundle.windows.conf.json
+@@ -1,16 +1,27 @@
+ {
+   "bundle": {
+-    "targets": ["nsis"],
+-    "icon": ["icons/icon.ico", "icons/icon.png"],
+-    "resources": { "resources/ffmpeg.exe": "ffmpeg.exe" },
++    "targets": [
++      "nsis"
++    ],
++    "icon": [
++      "icons/icon.ico",
++      "icons/icon.png"
++    ],
++    "resources": {
++      "resources/ffmpeg.exe": "ffmpeg.exe"
++    },
+     "windows": {
+-      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
++      "webviewInstallMode": {
++        "type": "downloadBootstrapper",
++        "silent": true
++      },
+       "nsis": {
+         "installMode": "currentUser",
+-        "languages": ["French"],
++        "languages": [
++          "French"
++        ],
+         "displayLanguageSelector": false,
+-        "installerIcon": "icons/icon.ico",
+-        "installerHooks": "installer-hooks.nsh"
++        "installerIcon": "icons/icon.ico"
+       }
+     }
+   }
+diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
+index 95e2529..5bba5da 100644
+--- a/src-tauri/tauri.conf.json
++++ b/src-tauri/tauri.conf.json
+@@ -1,8 +1,8 @@
+ {
+   "$schema": "https://schema.tauri.app/config/2",
+-  "productName": "Nartya",
++  "productName": "Projecteur",
+   "version": "1.41.4",
+-  "identifier": "com.nartya.app",
++  "identifier": "app.projecteur.desktop",
+   "build": {
+     "frontendDist": "../dist",
+     "devUrl": "http://localhost:5173",
+@@ -12,15 +12,24 @@
+   "app": {
+     "withGlobalTauri": true,
+     "windows": [],
+-    "security": { "csp": null }
++    "security": {
++      "csp": null
++    }
+   },
+   "bundle": {
+     "active": false,
+-    "icon": ["icons/icon.ico", "icons/icon.png"]
++    "icon": [
++      "icons/icon.ico",
++      "icons/icon.png"
++    ]
+   },
+   "plugins": {
+     "deep-link": {
+-      "desktop": { "schemes": ["nartya"] }
++      "desktop": {
++        "schemes": [
++          "projecteur"
++        ]
++      }
+     }
+   }
+ }
+diff --git a/src/lib/hubAuth.js b/src/lib/hubAuth.js
+index d8f72fb..92a9c1b 100644
+--- a/src/lib/hubAuth.js
++++ b/src/lib/hubAuth.js
+@@ -5,7 +5,7 @@ import { SITE_URL } from "@/config/instance";
+ 
+ export const HUB_DOWNLOAD_URL = `${SITE_URL}/`;
+ 
+-export const authOwnedByHub = () => platform.isDesktop;
++export const authOwnedByHub = () => false;
+ 
+ /** `method === "website"` : hub introuvable, à traiter comme un échec par qui comptait sur lui. */
+ export async function openHub(hubPresent = true) {
