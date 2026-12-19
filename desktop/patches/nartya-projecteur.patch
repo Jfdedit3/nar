@@ -1,5 +1,5 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index f0b45e4..97bc476 100644
+index f0b45e4..9e0f60d 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -2530,7 +2530,7 @@ dependencies = [
@@ -7,7 +7,7 @@ index f0b45e4..97bc476 100644
  [[package]]
  name = "nartya"
 -version = "1.41.4"
-+version = "1.1.1"
++version = "1.1.2"
  dependencies = [
   "axum",
   "nartya-core",
@@ -231,21 +231,21 @@ index 7d7e1b0..15b3537 100644
      <link rel="preconnect" href="https://artworks.thetvdb.com" />
      <link rel="preconnect" href="https://s4.anilist.co" />
 diff --git a/package-lock.json b/package-lock.json
-index 8fc1fec..4b7ae26 100644
+index 8fc1fec..29142bc 100644
 --- a/package-lock.json
 +++ b/package-lock.json
 @@ -1,12 +1,12 @@
  {
    "name": "nartya",
 -  "version": "1.41.4",
-+  "version": "1.1.1",
++  "version": "1.1.2",
    "lockfileVersion": 3,
    "requires": true,
    "packages": {
      "": {
        "name": "nartya",
 -      "version": "1.41.4",
-+      "version": "1.1.1",
++      "version": "1.1.2",
        "license": "ISC",
        "dependencies": {
          "ffmpeg-static": "^5.2.0"
@@ -254,16 +254,33 @@ index 8fc1fec..4b7ae26 100644
      },
      "node_modules/@isaacs/nonrecursive-glob-match": {
 -      "version": "1.1.0",
-+      "version": "1.1.1",
++      "version": "1.1.2",
        "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.0.tgz",
        "integrity": "sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==",
+       "dev": true,
+@@ -1702,14 +1702,14 @@
+       "license": "BSD-3-Clause"
+     },
+     "node_modules/@protobufjs/eventemitter": {
+-      "version": "1.1.1",
++      "version": "1.1.2",
+       "resolved": "https://registry.npmjs.org/@protobufjs/eventemitter/-/eventemitter-1.1.1.tgz",
+       "integrity": "sha512-vW1GmwMZNnL+gMRaovlh9yZX74kc+TTU3FObkkurpMaRtBfLP3ldjS9KQWlwZgraRE0+dheEEoAxdzcJQ8eXZg==",
+       "dev": true,
+       "license": "BSD-3-Clause"
+     },
+     "node_modules/@protobufjs/fetch": {
+-      "version": "1.1.1",
++      "version": "1.1.2",
+       "resolved": "https://registry.npmjs.org/@protobufjs/fetch/-/fetch-1.1.1.tgz",
+       "integrity": "sha512-GpptLrs57adMSuHi3VNj0mAF8dwh36LMaYF6XyJ6JMWlVsc+t42tm1HSEDmOs3A8fC9yyeisgLhsTVQokOZ0zw==",
        "dev": true,
 @@ -1733,7 +1733,7 @@
        "license": "BSD-3-Clause"
      },
      "node_modules/@protobufjs/pool": {
 -      "version": "1.1.0",
-+      "version": "1.1.1",
++      "version": "1.1.2",
        "resolved": "https://registry.npmjs.org/@protobufjs/pool/-/pool-1.1.0.tgz",
        "integrity": "sha512-0kELaGSIDBKvcgS4zkjz1PeddatrjYcmMWOlAuAPwAeccUrPHdUqo/J6LiymHHEiJT5NrF1UVwxY14f+fy4WQw==",
        "dev": true,
@@ -272,16 +289,25 @@ index 8fc1fec..4b7ae26 100644
      },
      "node_modules/@standard-schema/spec": {
 -      "version": "1.1.0",
-+      "version": "1.1.1",
++      "version": "1.1.2",
        "resolved": "https://registry.npmjs.org/@standard-schema/spec/-/spec-1.1.0.tgz",
        "integrity": "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==",
+       "dev": true,
+@@ -4144,7 +4144,7 @@
+       "license": "MIT"
+     },
+     "node_modules/cookie": {
+-      "version": "1.1.1",
++      "version": "1.1.2",
+       "resolved": "https://registry.npmjs.org/cookie/-/cookie-1.1.1.tgz",
+       "integrity": "sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==",
        "dev": true,
 @@ -4368,14 +4368,14 @@
        }
      },
      "node_modules/detect-node-es": {
 -      "version": "1.1.0",
-+      "version": "1.1.1",
++      "version": "1.1.2",
        "resolved": "https://registry.npmjs.org/detect-node-es/-/detect-node-es-1.1.0.tgz",
        "integrity": "sha512-ypdmJU/TbBby2Dxibuv7ZLW3Bs1QEmM7nHjEANfohJLvE0XVujisn1qPJcZxg+qDucsr+bP6fLD1rPS3AhJ7EQ==",
        "dev": true,
@@ -289,7 +315,7 @@ index 8fc1fec..4b7ae26 100644
      },
      "node_modules/devlop": {
 -      "version": "1.1.0",
-+      "version": "1.1.1",
++      "version": "1.1.2",
        "resolved": "https://registry.npmjs.org/devlop/-/devlop-1.1.0.tgz",
        "integrity": "sha512-RWmIqhcFf1lRYBvNmr7qTNuyCt/7/ns2jbpp1+PalgE/rDQcBT0fioSMUpJ93irlUhC5hrg4cYqe6U+0ImW0rA==",
        "dev": true,
@@ -298,7 +324,7 @@ index 8fc1fec..4b7ae26 100644
      },
      "node_modules/es-shim-unscopables": {
 -      "version": "1.1.0",
-+      "version": "1.1.1",
++      "version": "1.1.2",
        "resolved": "https://registry.npmjs.org/es-shim-unscopables/-/es-shim-unscopables-1.1.0.tgz",
        "integrity": "sha512-d9T8ucsEhh8Bi1woXCf+TIKDIROLG5WCkxg8geBCbvk22kzwC5G2OnXVMO6FUsvQlgUUXQ2itephWDLqDzbeCw==",
        "dev": true,
@@ -307,7 +333,7 @@ index 8fc1fec..4b7ae26 100644
      },
      "node_modules/fd-slicer": {
 -      "version": "1.1.0",
-+      "version": "1.1.1",
++      "version": "1.1.2",
        "resolved": "https://registry.npmjs.org/fd-slicer/-/fd-slicer-1.1.0.tgz",
        "integrity": "sha512-cE1qsB/VwyQozZ+q1dGxR8LBYNZeofhEdUNGSMbQD3Gw2lAzX9Zb3uIU6Ebc/Fmyjo9AWWfnn0AUCHqtevs/8g==",
        "dev": true,
@@ -316,7 +342,7 @@ index 8fc1fec..4b7ae26 100644
      },
      "node_modules/get-symbol-description": {
 -      "version": "1.1.0",
-+      "version": "1.1.1",
++      "version": "1.1.2",
        "resolved": "https://registry.npmjs.org/get-symbol-description/-/get-symbol-description-1.1.0.tgz",
        "integrity": "sha512-w9UMqWwJxHNOvoNzSJ2oPF5wvYcvP7jUvYzhp67yEhTi17ZDBBC1z9pTdGuzjD+EFIqLSYRweZjqfiPzQ06Ebg==",
        "dev": true,
@@ -325,7 +351,7 @@ index 8fc1fec..4b7ae26 100644
      },
      "node_modules/has-bigints": {
 -      "version": "1.1.0",
-+      "version": "1.1.1",
++      "version": "1.1.2",
        "resolved": "https://registry.npmjs.org/has-bigints/-/has-bigints-1.1.0.tgz",
        "integrity": "sha512-R3pbpkcIqv2Pm3dUwgjclDRVmWpTJW2DcMzcIhEXEx1oh/CEMObMm3KLmRJOdvhM7o4uQBnwr8pzRK2sJWIqfg==",
        "dev": true,
@@ -334,7 +360,7 @@ index 8fc1fec..4b7ae26 100644
      },
      "node_modules/has-symbols": {
 -      "version": "1.1.0",
-+      "version": "1.1.1",
++      "version": "1.1.2",
        "resolved": "https://registry.npmjs.org/has-symbols/-/has-symbols-1.1.0.tgz",
        "integrity": "sha512-1cDNdwJ2Jaohmb3sg4OmKaMBwuC48sYni5HUw2DvsC8LjGTLK9h+eb1X6RyuOHe4hT0ULCW68iomhjUoKUqlPQ==",
        "dev": true,
@@ -343,7 +369,7 @@ index 8fc1fec..4b7ae26 100644
      },
      "node_modules/internal-slot": {
 -      "version": "1.1.0",
-+      "version": "1.1.1",
++      "version": "1.1.2",
        "resolved": "https://registry.npmjs.org/internal-slot/-/internal-slot-1.1.0.tgz",
        "integrity": "sha512-4gd7VpWNQNB4UKKCFFVcp1AVv+FMOgs9NKzjHKusc8jTMhd5eL1NqQqOpE0KzMds804/yHlglp3uxgluOqAPLw==",
        "dev": true,
@@ -352,7 +378,7 @@ index 8fc1fec..4b7ae26 100644
      },
      "node_modules/is-bigint": {
 -      "version": "1.1.0",
-+      "version": "1.1.1",
++      "version": "1.1.2",
        "resolved": "https://registry.npmjs.org/is-bigint/-/is-bigint-1.1.0.tgz",
        "integrity": "sha512-n4ZT37wG78iz03xPRKJrHTdZbe3IicyucEtdRsV5yglwc3GyUfbAfpSeD0FJ41NbUNSt5wbhqfp1fS+BgnvDFQ==",
        "dev": true,
@@ -361,25 +387,88 @@ index 8fc1fec..4b7ae26 100644
      },
      "node_modules/is-date-object": {
 -      "version": "1.1.0",
-+      "version": "1.1.1",
++      "version": "1.1.2",
        "resolved": "https://registry.npmjs.org/is-date-object/-/is-date-object-1.1.0.tgz",
        "integrity": "sha512-PwwhEakHVKTdRNVOw+/Gyh0+MzlCl4R6qKvkhuvLtPMggI1WAHt9sOwZxQLSGpUaDnrdyDsomoRgNnCfKNSXXg==",
+       "dev": true,
+@@ -6135,7 +6135,7 @@
+       }
+     },
+     "node_modules/is-finalizationregistry": {
+-      "version": "1.1.1",
++      "version": "1.1.2",
+       "resolved": "https://registry.npmjs.org/is-finalizationregistry/-/is-finalizationregistry-1.1.1.tgz",
+       "integrity": "sha512-1pC6N8qWJbWoPtEjgcL2xyhQOP491EQjeUo3qTKcmV8YSDDJrOepfG8pcC7h/QgnQHYSv0mJ3Z/ZWxmatVrysg==",
+       "dev": true,
+@@ -6241,7 +6241,7 @@
+       }
+     },
+     "node_modules/is-number-object": {
+-      "version": "1.1.1",
++      "version": "1.1.2",
+       "resolved": "https://registry.npmjs.org/is-number-object/-/is-number-object-1.1.1.tgz",
+       "integrity": "sha512-lZhclumE1G6VYD8VHe35wFaIif+CTy5SJIi5+3y4psDgWu4wPDoBhF8NxUOinEc7pHgiTsT6MaBb92rKhhD+Xw==",
+       "dev": true,
+@@ -6319,7 +6319,7 @@
+       }
+     },
+     "node_modules/is-string": {
+-      "version": "1.1.1",
++      "version": "1.1.2",
+       "resolved": "https://registry.npmjs.org/is-string/-/is-string-1.1.1.tgz",
+       "integrity": "sha512-BtEeSsoaQjlSPBemMQIrY1MY0uM6vnS1g5fmufYOtnxLGUZM2178PKbhsk7Ffv58IX+ZtcvoGwccYsh0PglkAA==",
+       "dev": true,
+@@ -6336,7 +6336,7 @@
+       }
+     },
+     "node_modules/is-symbol": {
+-      "version": "1.1.1",
++      "version": "1.1.2",
+       "resolved": "https://registry.npmjs.org/is-symbol/-/is-symbol-1.1.1.tgz",
+       "integrity": "sha512-9gGx6GTtCQM73BgmHQXfDmLtfjjTUDSyoxTCbp5WtoixAhfgsDirWIcVQ/IHpvI5Vgd5i/J5F7B9cN/WlVbC/w==",
+       "dev": true,
+@@ -6383,7 +6383,7 @@
+       }
+     },
+     "node_modules/is-weakref": {
+-      "version": "1.1.1",
++      "version": "1.1.2",
+       "resolved": "https://registry.npmjs.org/is-weakref/-/is-weakref-1.1.1.tgz",
+       "integrity": "sha512-6i9mGWSlqzNMEqpCp93KwRS1uUOodk2OJ6b+sq7ZPDSy2WuI5NFIxp/254TytR8ftefexkWn5xNiHUNpPOfSew==",
        "dev": true,
 @@ -6725,7 +6725,7 @@
        }
      },
      "node_modules/math-intrinsics": {
 -      "version": "1.1.0",
-+      "version": "1.1.1",
++      "version": "1.1.2",
        "resolved": "https://registry.npmjs.org/math-intrinsics/-/math-intrinsics-1.1.0.tgz",
        "integrity": "sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==",
+       "dev": true,
+@@ -7889,7 +7889,7 @@
+       }
+     },
+     "node_modules/object-keys": {
+-      "version": "1.1.1",
++      "version": "1.1.2",
+       "resolved": "https://registry.npmjs.org/object-keys/-/object-keys-1.1.1.tgz",
+       "integrity": "sha512-NuAESUOUMrlIXOfHKzD6bpPu3tYt3xvjNdRIQ+FeT0lNb4K8WR70CaDxhuNguS2XG+GjkyMwOzsN5ZktImfhLA==",
+       "dev": true,
+@@ -8184,7 +8184,7 @@
+       "license": "MIT"
+     },
+     "node_modules/picocolors": {
+-      "version": "1.1.1",
++      "version": "1.1.2",
+       "resolved": "https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz",
+       "integrity": "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==",
        "dev": true,
 @@ -8239,7 +8239,7 @@
        }
      },
      "node_modules/possible-typed-array-names": {
 -      "version": "1.1.0",
-+      "version": "1.1.1",
++      "version": "1.1.2",
        "resolved": "https://registry.npmjs.org/possible-typed-array-names/-/possible-typed-array-names-1.1.0.tgz",
        "integrity": "sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==",
        "dev": true,
@@ -388,7 +477,7 @@ index 8fc1fec..4b7ae26 100644
      },
      "node_modules/reusify": {
 -      "version": "1.1.0",
-+      "version": "1.1.1",
++      "version": "1.1.2",
        "resolved": "https://registry.npmjs.org/reusify/-/reusify-1.1.0.tgz",
        "integrity": "sha512-g6QUff04oZpHs0eG5p83rFLhHeV00ug/Yf9nZM6fLeUrPguBTkTQOdpAWWspMh55TZfVQDPaN3NQJfbVRAxdIw==",
        "dev": true,
@@ -397,16 +486,25 @@ index 8fc1fec..4b7ae26 100644
      },
      "node_modules/safe-regex-test": {
 -      "version": "1.1.0",
-+      "version": "1.1.1",
++      "version": "1.1.2",
        "resolved": "https://registry.npmjs.org/safe-regex-test/-/safe-regex-test-1.1.0.tgz",
        "integrity": "sha512-x/+Cz4YrimQxQccJf5mKEbIa1NzeCRNI5Ecl/ekmlYaampdNLPalVyIcCZNNH3MvmqBugV5TMYZXv0ljslUlaw==",
+       "dev": true,
+@@ -9277,7 +9277,7 @@
+       }
+     },
+     "node_modules/side-channel": {
+-      "version": "1.1.1",
++      "version": "1.1.2",
+       "resolved": "https://registry.npmjs.org/side-channel/-/side-channel-1.1.1.tgz",
+       "integrity": "sha512-6x6dK6zJdpTzF4sQeNYxwtvBzf6Eg4GtlesS94HOvTudUeyK2WXAaIfmDgsyslYrRBeFIlsi54AYsFGUuhmvrQ==",
        "dev": true,
 @@ -9441,7 +9441,7 @@
        }
      },
      "node_modules/stop-iteration-iterator": {
 -      "version": "1.1.0",
-+      "version": "1.1.1",
++      "version": "1.1.2",
        "resolved": "https://registry.npmjs.org/stop-iteration-iterator/-/stop-iteration-iterator-1.1.0.tgz",
        "integrity": "sha512-eLoXW/DHyl62zxY4SCaIgnRhuMr6ri4juEYARS8E6sCEqzKpOiE521Ucofdx+KnDZl5xmvGYaaKCk5FEOxJCoQ==",
        "dev": true,
@@ -415,7 +513,7 @@ index 8fc1fec..4b7ae26 100644
      },
      "node_modules/thunky": {
 -      "version": "1.1.0",
-+      "version": "1.1.1",
++      "version": "1.1.2",
        "resolved": "https://registry.npmjs.org/thunky/-/thunky-1.1.0.tgz",
        "integrity": "sha512-eHY7nBftgThBqOyHGVN+l8gF0BucP09fMo0oO/Lb0w1OF80dJv+lDVpXG60WMQvkcxAkNybKsrEIE3ZtKGmPrA==",
        "dev": true,
@@ -424,22 +522,40 @@ index 8fc1fec..4b7ae26 100644
      },
      "node_modules/unbox-primitive": {
 -      "version": "1.1.0",
-+      "version": "1.1.1",
++      "version": "1.1.2",
        "resolved": "https://registry.npmjs.org/unbox-primitive/-/unbox-primitive-1.1.0.tgz",
        "integrity": "sha512-nWJ91DjeOkej/TA8pXQ3myruKpKEYgqvpw9lz4OPHj/NWFNluYrjbz9j01CJ8yKQd2g4jFoOkINCTW2I5LEEyw==",
        "dev": true,
+@@ -10456,7 +10456,7 @@
+       }
+     },
+     "node_modules/which-boxed-primitive": {
+-      "version": "1.1.1",
++      "version": "1.1.2",
+       "resolved": "https://registry.npmjs.org/which-boxed-primitive/-/which-boxed-primitive-1.1.1.tgz",
+       "integrity": "sha512-TbX3mj8n0odCBFVlY8AxkqcHASw3L60jIuF8jFP78az3C2YhmGvqbHBpAjTRH2/xqYunrJ9g1jSyjCjpoWzIAA==",
+       "dev": true,
 diff --git a/package.json b/package.json
-index fd444d2..11d6315 100644
+index fd444d2..258dd87 100644
 --- a/package.json
 +++ b/package.json
 @@ -1,6 +1,6 @@
  {
    "name": "nartya",
 -  "version": "1.41.4",
-+  "version": "1.1.1",
++  "version": "1.1.2",
    "description": "Application de streaming d'anime",
    "type": "module",
    "scripts": {
+@@ -16,7 +16,7 @@
+     "dev:tauri:local": "concurrently -k -n api,tauri -c magenta,cyan \"npm run api:dev\" \"wait-on -t 60000 http-get://localhost:3000/health && tauri dev\"",
+     "dev:tauri:public": "tauri dev",
+     "lint": "eslint .",
+-    "test:unit": "node --test test/audio-track.test.mjs test/platform-contract.test.mjs test/shared-extract.test.mjs test/persisted-cache.test.mjs test/video-providers.test.mjs test/stream-anonymization.test.mjs test/version-gate.test.mjs test/hls-detection.test.mjs test/quality-levels.test.mjs test/download-recovery.test.mjs test/session-guards.test.mjs test/changelog.test.mjs test/android-release-manifest.test.mjs test/ios-release-manifest.test.mjs test/profile-session.test.mjs test/progress-batcher.test.mjs test/map-limit.test.mjs test/changelog-shape.test.mjs test/season-sort.test.mjs",
++    "test:unit": "node --test test/manga-home.test.mjs test/audio-track.test.mjs test/platform-contract.test.mjs test/shared-extract.test.mjs test/persisted-cache.test.mjs test/video-providers.test.mjs test/stream-anonymization.test.mjs test/version-gate.test.mjs test/hls-detection.test.mjs test/quality-levels.test.mjs test/download-recovery.test.mjs test/session-guards.test.mjs test/changelog.test.mjs test/android-release-manifest.test.mjs test/ios-release-manifest.test.mjs test/profile-session.test.mjs test/progress-batcher.test.mjs test/map-limit.test.mjs test/changelog-shape.test.mjs test/season-sort.test.mjs",
+     "test:providers": "cargo run -p nartya-core --example providers_smoke",
+     "test:providers:ui": "node test/video-providers-ui-smoke.mjs",
+     "test:cast:fake": "node test/cast-fake-receiver.mjs",
 diff --git a/public/z4-anime-mark.svg b/public/z4-anime-mark.svg
 new file mode 100644
 index 0000000..b8963a5
@@ -462,14 +578,14 @@ index 0000000..b8963a5
 +  <path d="M57 112l28 17-28 17z" fill="#ff9850"/>
 +</svg>
 diff --git a/src-tauri/Cargo.toml b/src-tauri/Cargo.toml
-index 94318e5..64f9178 100644
+index 94318e5..c5954a2 100644
 --- a/src-tauri/Cargo.toml
 +++ b/src-tauri/Cargo.toml
 @@ -1,6 +1,6 @@
  [package]
  name = "nartya"
 -version = "1.41.4"
-+version = "1.1.1"
++version = "1.1.2"
  description = "Application de streaming d'anime"
  authors = ["NartyaTeam"]
  edition = "2021"
@@ -790,7 +906,7 @@ index 1ebd57f..f97d8b5 100644
      }
    }
 diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
-index 95e2529..89c162d 100644
+index 95e2529..27e14d7 100644
 --- a/src-tauri/tauri.conf.json
 +++ b/src-tauri/tauri.conf.json
 @@ -1,8 +1,8 @@
@@ -800,7 +916,7 @@ index 95e2529..89c162d 100644
 -  "version": "1.41.4",
 -  "identifier": "com.nartya.app",
 +  "productName": "z4 Anime",
-+  "version": "1.1.1",
++  "version": "1.1.2",
 +  "identifier": "app.z4anime.desktop",
    "build": {
      "frontendDist": "../dist",
@@ -1169,6 +1285,77 @@ index d1c1792..a760b7e 100644
      mail_failed: "L'e-mail n'a pas pu être envoyé. Réessaie dans un instant.",
    };
    return messages[code] || "Une erreur est survenue. Réessaie dans un instant.";
+diff --git a/src/api/animeApi.js b/src/api/animeApi.js
+index 641a17e..9b7f86a 100644
+--- a/src/api/animeApi.js
++++ b/src/api/animeApi.js
+@@ -1,3 +1,4 @@
++import { normalizeMangaHome, mangaHomeFromCatalog } from "@/utils/mangaHome.mjs";
+ import { getApiBaseUrl, API_CONFIG } from "@/config/config";
+ import { supabase } from "@/lib/supabase";
+ import { normalizeFrenchElisions } from "@/utils/typography";
+@@ -6,10 +7,28 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+ 
+ /** Hors session, l'appel part sans jeton : une session absente ne doit pas casser le catalogue. */
+ async function authHeaders() {
++  // getSession peut attendre un rafraîchissement ou le pont natif. Une requête catalogue
++  // ne doit jamais rester bloquée indéfiniment sur cette attente.
+   try {
+-    const { data } = await supabase.auth.getSession();
+-    const token = data?.session?.access_token;
+-    return token ? { Authorization: `Bearer ${token}` } : {};
++    let cached = null;
++    try {
++      const parsed = JSON.parse(localStorage.getItem("nartya-auth") || "null");
++      cached = parsed?.currentSession ?? parsed;
++    } catch {}
++    if (cached?.access_token && Number(cached.expires_at) > Date.now() / 1000 + 30) {
++      return { Authorization: `Bearer ${cached.access_token}` };
++    }
++    let timer;
++    try {
++      const result = await Promise.race([
++        supabase.auth.getSession(),
++        new Promise((resolve) => { timer = setTimeout(() => resolve(null), 3000); }),
++      ]);
++      const token = result?.data?.session?.access_token;
++      return token ? { Authorization: `Bearer ${token}` } : {};
++    } finally {
++      clearTimeout(timer);
++    }
+   } catch {
+     return {};
+   }
+@@ -20,9 +39,10 @@ async function get(path, { retries = 2, timeout = API_CONFIG.TIMEOUT } = {}) {
+   let lastErr;
+   for (let attempt = 0; attempt <= retries; attempt++) {
+     try {
++      const headers = await authHeaders();
+       const res = await fetch(`${getApiBaseUrl()}${path}`, {
+         signal: AbortSignal.timeout(timeout),
+-        headers: await authHeaders(),
++        headers,
+       });
+       if (!res.ok) {
+         if (res.status >= 500 && attempt < retries) {
+@@ -68,7 +88,16 @@ export async function getHomeSections() {
+ 
+ /** Tops AniList filtrés sur les œuvres disponibles en scans. */
+ export async function getMangaHomeSections() {
+-  return (await get("/v1/manga/home")).data;
++  try {
++    const home = normalizeMangaHome((await get("/v1/manga/home", { retries: 0, timeout: 8000 })).data);
++    if (home.hero.length || home.rows.length) return home;
++  } catch {
++    // Certains serveurs répondent lentement ou ne proposent pas cette route.
++  }
++  const catalog = await get("/v1/manga/catalog?sort=score&page=1", { retries: 0, timeout: 12000 });
++  const fallback = mangaHomeFromCatalog(catalog.data);
++  if (!fallback.hero.length) throw new Error("Catalogue manga vide");
++  return fallback;
+ }
+ 
+ /** Null si rien de pertinent. */
 diff --git a/src/components/BanScreen.jsx b/src/components/BanScreen.jsx
 index f8e26e2..3f5d97c 100644
 --- a/src/components/BanScreen.jsx
@@ -2569,6 +2756,65 @@ index 6ef7dbb..0f87c35 100644
          </div>
        </div>
  
+diff --git a/src/pages/MangaHomePage.jsx b/src/pages/MangaHomePage.jsx
+index 6336e26..843785e 100644
+--- a/src/pages/MangaHomePage.jsx
++++ b/src/pages/MangaHomePage.jsx
+@@ -1,19 +1,20 @@
++import { Link } from "react-router-dom";
+ import { getMangaHomeSections } from "@/api/animeApi";
+ import { Fox } from "@/components/brand/NartyaMark";
+-import { useCachedResource } from "@/hooks/useCachedResource";
++import { invalidateCache, useCachedResource } from "@/hooks/useCachedResource";
+ import MangaSpotlight from "@/components/manga/MangaSpotlight";
+ import LatestChapters from "@/components/manga/LatestChapters";
+ import TopTenRow from "@/components/home/TopTenRow";
+ import AnimeRow, { AnimeRowSkeleton } from "@/components/home/AnimeRow";
+ import ContinueWatching from "@/components/home/ContinueWatching";
+-import CommunityBanner from "@/components/home/CommunityBanner";
+ import FavoriteGenresRows from "@/components/home/FavoriteGenresRows";
+ 
+ export default function MangaHomePage() {
+   const { data, loading, error } = useCachedResource(
+     "home:manga-sections:v1",
+     getMangaHomeSections,
+-    10 * 60 * 1000
++    10 * 60 * 1000,
++    { persist: true, persistentMaxAgeMs: 7 * 24 * 60 * 60 * 1000 }
+   );
+ 
+   if (error && !data) {
+@@ -23,8 +24,14 @@ export default function MangaHomePage() {
+           <Fox className="mb-5 h-20 w-20 text-primary opacity-90" />
+           <p className="font-display text-2xl">Impossible de charger les mangas</p>
+           <p className="mt-2 max-w-sm text-sm text-muted">
+-            Le catalogue de scans est momentanément indisponible. Réessaie dans quelques instants.
++            Le catalogue de scans est momentanément indisponible. Vérifie ta connexion et ta session.
+           </p>
++          <div className="mt-5 flex flex-wrap justify-center gap-3">
++            <button type="button" className="btn-shu" onClick={() => invalidateCache("home:manga-sections:v1")}>
++              Réessayer
++            </button>
++            <Link className="btn-ghost" to="/search?media=manga">Rechercher un manga</Link>
++          </div>
+         </div>
+       </div>
+     );
+@@ -57,13 +64,11 @@ export default function MangaHomePage() {
+         {latest && <LatestChapters title={latest.title} items={latest.items} />}
+         {trending && <TopTenRow title={trending.title} items={trending.items} openScans />}
+         <FavoriteGenresRows media="manga" />
+-        {others.map((row, index) => (
++        {others.map((row) => (
+           <div key={row.key}>
+             <AnimeRow title={row.title} items={row.items} variant="manga" />
+-            {index === 2 && <div className="mt-12"><CommunityBanner /></div>}
+           </div>
+         ))}
+-        {others.length < 3 && <CommunityBanner />}
+       </div>
+     </div>
+   );
 diff --git a/src/pages/ProfilePage.jsx b/src/pages/ProfilePage.jsx
 index b8ba9d0..133b6c8 100644
 --- a/src/pages/ProfilePage.jsx
@@ -2873,6 +3119,70 @@ index cf31b18..6db8c61 100644
        } catch (e) {
          // SecurityError si la vidéo est « tainted » (cross-origin sans CORS) : irrécupérable.
          fail(e);
+diff --git a/src/utils/mangaHome.mjs b/src/utils/mangaHome.mjs
+new file mode 100644
+index 0000000..d433314
+--- /dev/null
++++ b/src/utils/mangaHome.mjs
+@@ -0,0 +1,32 @@
++/** Les cartes du catalogue et celles de l'accueil peuvent employer image ou cover. */
++export function mangaCards(value) {
++  if (!Array.isArray(value)) return [];
++  const seen = new Set();
++  return value.filter((item) => {
++    if (!item || typeof item.slug !== "string" || !item.slug || !item.title || seen.has(item.slug)) return false;
++    seen.add(item.slug);
++    return true;
++  }).map((item) => ({
++    ...item,
++    cover: item.cover || item.image || null,
++    mediaType: "manga",
++    genres: Array.isArray(item.genres) ? item.genres : [],
++  }));
++}
++
++export function normalizeMangaHome(value) {
++  const rows = Array.isArray(value?.rows) ? value.rows
++    .filter((row) => row && typeof row.key === "string")
++    .map((row) => ({ ...row, items: mangaCards(row.items) }))
++    .filter((row) => row.items.length) : [];
++  const hero = mangaCards(value?.hero);
++  return { hero: hero.length ? hero : (rows[0]?.items || []).slice(0, 5), rows };
++}
++
++export function mangaHomeFromCatalog(value) {
++  const items = mangaCards(value);
++  return {
++    hero: items.slice(0, 5),
++    rows: items.length ? [{ key: "manga-trending", title: "Catalogue manga", numbered: true, items }] : [],
++  };
++}
+diff --git a/test/manga-home.test.mjs b/test/manga-home.test.mjs
+new file mode 100644
+index 0000000..1d52309
+--- /dev/null
++++ b/test/manga-home.test.mjs
+@@ -0,0 +1,20 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { mangaCards, mangaHomeFromCatalog, normalizeMangaHome } from "../src/utils/mangaHome.mjs";
++
++test("le catalogue de secours adapte les images et déduplique les œuvres", () => {
++  const result = mangaHomeFromCatalog([
++    { slug: "one", title: "One", image: "cover.jpg" },
++    { slug: "one", title: "Duplicate" }, null, { title: "Invalid" },
++  ]);
++  assert.equal(result.hero.length, 1);
++  assert.equal(result.hero[0].cover, "cover.jpg");
++  assert.equal(result.rows[0].items[0].mediaType, "manga");
++});
++
++test("l'accueil accepte des lignes partielles et rejette les données invalides", () => {
++  assert.deepEqual(normalizeMangaHome(null), { hero: [], rows: [] });
++  const home = normalizeMangaHome({ rows: [{ key: "top", items: [{ slug: "a", title: "A", cover: "a.jpg" }] }] });
++  assert.equal(home.hero[0].cover, "a.jpg");
++  assert.deepEqual(mangaCards({}), []);
++});
 diff --git a/test/platform-contract.test.mjs b/test/platform-contract.test.mjs
 index d778203..9420f9e 100644
 --- a/test/platform-contract.test.mjs
