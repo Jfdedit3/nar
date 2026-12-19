@@ -196,7 +196,7 @@ async function renderSeasons(detail, box) {
       try {
         const data = await call('catalog:episodes', detail.slug, season.id);
         episodesBox.replaceChildren(
-          data.seasonDescription && el('p', { class: 'muted', text: data.seasonDescription }),
+          ...(data.seasonDescription ? [el('p', { class: 'muted', text: data.seasonDescription })] : []),
           ...(data.episodes.length ? data.episodes.map((e) => episodeRow(detail, season, e)) : [el('p', { class: 'muted', text: 'Aucun épisode.' })]),
         );
       } catch (err) {
