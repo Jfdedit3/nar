@@ -6,6 +6,7 @@ const { app, BrowserWindow, ipcMain, session, shell, safeStorage } = require('el
 const { Database } = require('./db');
 const { SecretStore } = require('./secrets');
 const { CatalogClient, DEFAULT_BASE_URL } = require('./catalog');
+const { TmdbCatalog } = require('./tmdb');
 const { loadSources } = require('./sources');
 const { DiscordAuth } = require('./discord');
 const { registerIpc } = require('./ipc');
@@ -115,7 +116,10 @@ function bootstrap() {
     cache,
   });
 
+  const tmdb = new TmdbCatalog({ getToken: () => secrets.get('tmdbToken'), cache });
+
   const services = {
+    tmdb,
     db,
     secrets,
     catalog,
@@ -159,4 +163,5 @@ app.on('second-instance', () => {
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
+
 
