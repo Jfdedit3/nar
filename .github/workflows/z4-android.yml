@@ -1,0 +1,129 @@
+name: z4 Anime Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/z4-android.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0 ndk;27.2.12479018'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/upstream
+      - name: Installer cargo-ndk
+        run: cargo install cargo-ndk --locked
+      - name: Préparer le NDK
+        run: echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - name: Préparer z4 Anime
+        run: node desktop/prepare.mjs
+      - name: Installer et synchroniser
+        working-directory: desktop/upstream
+        run: |
+          cp .env.example .env
+          npm ci
+          npm run test:unit
+          npm run android:sync
+      - name: Préparer la signature
+        working-directory: desktop/upstream/android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.Z4_ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.Z4_ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.Z4_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.Z4_ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -n "${KEYSTORE_BASE64:-}" ]; then
+            test -n "${STORE_PASSWORD:-}" && test -n "${KEY_ALIAS:-}"
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > z4-release.jks
+            export STORE_PASSWORD KEY_ALIAS
+            export KEY_PASSWORD="${KEY_PASSWORD:-$STORE_PASSWORD}"
+          else
+            export STORE_PASSWORD="$(openssl rand -hex 24)" KEY_ALIAS=z4
+            export KEY_PASSWORD="$STORE_PASSWORD"
+            keytool -genkeypair -noprompt -storetype JKS -keystore z4-release.jks \
+              -storepass "$STORE_PASSWORD" -keypass "$KEY_PASSWORD" -alias "$KEY_ALIAS" \
+              -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=z4 Anime"
+            echo "Signature de secours temporaire utilisée."
+          fi
+          python3 - <<'PY'
+          import os
+          def escape(v):
+              return v.replace('\\\\', '\\\\\\\\').replace('\n', '\\n').replace('\r', '\\r').replace(' ', '\\ ')
+          with open('keystore.properties', 'w') as f:
+              f.write('storeFile=z4-release.jks\n')
+              for prop, env in [('storePassword','STORE_PASSWORD'),('keyAlias','KEY_ALIAS'),('keyPassword','KEY_PASSWORD')]:
+                  f.write(prop + '=' + escape(os.environ[env]) + '\n')
+          PY
+      - name: Compiler l’APK signé avec le cœur natif
+        working-directory: desktop/upstream/android
+        run: bash gradlew assembleRelease -PnartyaCore=true -PnartyaCoreAbis=arm64-v8a,armeabi-v7a --console=plain
+      - name: Vérifier et préparer l’APK
+        run: |
+          set -euo pipefail
+          apk=desktop/upstream/android/app/build/outputs/apk/release/app-release.apk
+          test -f "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
+          cp "$apk" z4-Anime-1.2.0-android.apk
+          sha256sum z4-Anime-1.2.0-android.apk > z4-Anime-1.2.0-android.apk.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: z4-anime-android
+          path: z4-Anime-1.2.0-android.apk*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: z4-anime-android
+      - name: Ajouter l’APK à la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 180); do
+            if gh release view z4-v1.2.0 >/dev/null 2>&1; then
+              if gh release view z4-v1.2.0 --json assets --jq '.assets[].name' | grep -Fxq z4-Anime-1.2.0-android.apk; then
+                echo "APK déjà publié."
+                exit 0
+              fi
+              gh release upload z4-v1.2.0 z4-Anime-1.2.0-android.apk z4-Anime-1.2.0-android.apk.sha256
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "La release Windows n'est pas encore disponible." >&2
+          exit 1

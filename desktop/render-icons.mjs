@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const require = createRequire(new URL('./.brand-tools/package.json', import.meta.url));
@@ -42,3 +42,30 @@ for (const dir of ['public', 'src-tauri/icons']) {
   writeFileSync(join(upstream, dir, 'icon.icns'), icns);
 }
 console.log('Icônes z4 Anime générées.');
+
+// Android : icônes de lanceur, premier plan adaptatif et écrans de démarrage.
+const res = join(upstream, 'android/app/src/main/res');
+const renderSvg = (source) => Buffer.from(new Resvg(source).render().asPng());
+const nestedMark = svg.toString().replace('<svg ', '<svg x="0" y="0" width="256" height="256" ');
+for (const [density, size] of Object.entries({mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192})) {
+  const dir = join(res, 'mipmap-' + density);
+  const icon = png(size);
+  writeFileSync(join(dir, 'ic_launcher.png'), icon);
+  writeFileSync(join(dir, 'ic_launcher_round.png'), icon);
+  const fgSize = Math.round(size * 108 / 48);
+  const fg = renderSvg(`<svg xmlns="http://www.w3.org/2000/svg" width="${fgSize}" height="${fgSize}" viewBox="-64 -64 384 384">${nestedMark}</svg>`);
+  writeFileSync(join(dir, 'ic_launcher_foreground.png'), fg);
+}
+for (const dir of readdirSync(res).filter((name) => name.startsWith('drawable'))) {
+  const file = join(res, dir, 'splash.png');
+  try {
+    const original = readFileSync(file);
+    const width = original.readUInt32BE(16), height = original.readUInt32BE(20);
+    const size = Math.round(Math.min(width, height) * 0.32);
+    const x = Math.round((width - size) / 2), y = Math.round((height - size) / 2);
+    const mark = nestedMark.replace('x="0" y="0" width="256" height="256"', `x="${x}" y="${y}" width="${size}" height="${size}"`);
+    writeFileSync(file, renderSvg(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="#17151a"/>${mark}</svg>`));
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+}

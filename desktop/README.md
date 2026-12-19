@@ -21,3 +21,9 @@ npm run tauri:bundle
 ```
 
 Le workflow **z4 Anime Windows** produit l’installateur NSIS. Les services de catalogue et de compte dépendent des autorisations et de la disponibilité de Nartya. La licence ISC du client est conservée dans `desktop/upstream/LICENSE`. Vérifiez les autorisations relatives aux services utilisés avant toute distribution.
+
+## Android
+
+Le workflow **z4 Anime Android** construit une APK signée pour ARM64 et ARMv7, avec le cœur Rust. La clé de signature peut être fournie par les secrets GitHub `Z4_ANDROID_KEYSTORE_BASE64`, `Z4_ANDROID_STORE_PASSWORD`, `Z4_ANDROID_KEY_ALIAS` et `Z4_ANDROID_KEY_PASSWORD`. Sans ces secrets, une clé temporaire est générée à chaque compilation. Une APK signée avec une autre clé exige une désinstallation préalable pour changer de version.
+
+La clé API de catalogue facultative se règle dans les paramètres de l’application ou sur l’écran d’erreur des mangas. Elle est conservée localement. Les appels du catalogue utilisent le client HTTP natif sur Windows et Android.
