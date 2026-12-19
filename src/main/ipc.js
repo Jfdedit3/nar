@@ -10,7 +10,8 @@ const ALLOWED_URL_PROTOCOLS = ['https:', 'http:'];
  * valide ses arguments : le renderer n'a jamais accès à Node ni aux secrets.
  */
 function registerIpc({ ipcMain, services }) {
-  const { db, secrets, catalog, DiscordAuth, getSources, openExternal } = services;
+  const { db, secrets, catalog, tmdb, DiscordAuth, getSources, openExternal } = services;
+  const providerFor = (slug) => /^tmdb-[mt]-[1-9]\d{0,9}$/.test(String(slug)) ? tmdb : catalog;
 
   const handle = (channel, fn) => ipcMain.handle(channel, async (_event, ...args) => {
     try {
@@ -21,9 +22,13 @@ function registerIpc({ ipcMain, services }) {
     }
   });
 
+  let discordLoginPending = false;
+
   // --- réglages et secrets ---
   handle('settings:status', () => ({
     hasApiKey: secrets.has('apiKey'),
+    hasTmdbToken: secrets.has('tmdbToken'),
+    provider: db.getSetting('catalogProvider', 'nartya'),
     secureStorage: secrets.available(),
     discordClientId: db.getSetting('discordClientId', process.env.PROJECTEUR_DISCORD_CLIENT_ID || ''),
     discordUser: db.getSetting('discordUser', null),
@@ -40,6 +45,19 @@ function registerIpc({ ipcMain, services }) {
     return { hasApiKey: true };
   });
 
+  handle('settings:setTmdbToken', (token) => {
+    const value = String(token || '').trim();
+    if (!/^[A-Za-z0-9._-]{20,2048}$/.test(value)) throw new Error('Jeton de lecture TMDB invalide.');
+    secrets.set('tmdbToken', value);
+    return { hasTmdbToken: true };
+  });
+  handle('settings:clearTmdbToken', () => { secrets.delete('tmdbToken'); return true; });
+  handle('settings:setProvider', (provider) => {
+    if (!['nartya', 'tmdb'].includes(provider)) throw new Error('Catalogue invalide.');
+    db.setSetting('catalogProvider', provider);
+    return provider;
+  });
+
   handle('settings:clearApiKey', () => {
     secrets.delete('apiKey');
     return { hasApiKey: false };
@@ -52,16 +70,25 @@ function registerIpc({ ipcMain, services }) {
     return { discordClientId: value };
   });
 
+  handle('settings:testCatalog', async (provider) => {
+    if (provider === 'tmdb') {
+      await tmdb.request('/configuration');
+    } else if (provider === 'nartya') {
+      await catalog.request('/anime/catalog', { page: 1 });
+    } else throw new Error('Catalogue invalide.');
+    return true;
+  });
+
   // --- catalogue (API publique, clé personnelle) ---
-  handle('catalog:list', (params) => catalog.list(params || {}));
-  handle('catalog:search', (q) => catalog.search(q));
+  handle('catalog:list', (params) => (db.getSetting('catalogProvider', 'nartya') === 'tmdb' ? tmdb : catalog).list(params || {}));
+  handle('catalog:search', (q) => db.getSetting('catalogProvider', 'nartya') === 'tmdb' ? tmdb.list({ search: q }) : catalog.search(q));
   handle('catalog:detail', async (slug) => {
-    const detail = await catalog.detail(slug);
+    const detail = await providerFor(slug).detail(slug);
     return { ...detail, isFavorite: db.isFavorite(detail.id) };
   });
-  handle('catalog:seasons', (slug) => catalog.seasons(slug));
+  handle('catalog:seasons', (slug) => providerFor(slug).seasons(slug));
   handle('catalog:episodes', async (slug, seasonId) => {
-    const data = await catalog.episodes(slug, seasonId);
+    const data = await providerFor(slug).episodes(slug, seasonId);
     return {
       ...data,
       episodes: data.episodes.map((e) => ({
@@ -101,11 +128,17 @@ function registerIpc({ ipcMain, services }) {
     const clientId = db.getSetting('discordClientId', process.env.PROJECTEUR_DISCORD_CLIENT_ID || '');
     if (!clientId) throw new Error('Renseignez d’abord l’identifiant d’application Discord dans les réglages.');
     if (!secrets.available()) throw new Error('Chiffrement du système indisponible : connexion refusée.');
-    const auth = new DiscordAuth({ clientId, openExternal });
-    const { profile, tokens } = await auth.login();
-    secrets.set('discordTokens', JSON.stringify(tokens));
-    db.setSetting('discordUser', profile);
-    return profile;
+    if (discordLoginPending) throw new Error('Une connexion Discord est déjà en cours.');
+    discordLoginPending = true;
+    try {
+      const auth = new DiscordAuth({ clientId, openExternal });
+      const { profile, tokens } = await auth.login();
+      secrets.set('discordTokens', JSON.stringify(tokens));
+      db.setSetting('discordUser', profile);
+      return profile;
+    } finally {
+      discordLoginPending = false;
+    }
   });
 
   handle('auth:discord:logout', () => {
@@ -122,3 +155,4 @@ function registerIpc({ ipcMain, services }) {
 }
 
 module.exports = { registerIpc };
+
