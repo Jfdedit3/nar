@@ -1,10 +1,12 @@
 name: Build Windows
 
 # Compile l'installateur (.exe NSIS) et la version portable sur un runner Windows natif.
-# Déclenchement manuel. Les artefacts sont dans l'onglet Actions (dossier dist).
+# Déclenchement manuel, à chaque push sur main et sur les tags v*.
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
 
