@@ -23,4 +23,10 @@ git(['fetch', '--depth', '1', 'origin', revision], dir);
 git(['checkout', '--detach', 'FETCH_HEAD'], dir);
 git(['apply', '--check', patch], dir);
 git(['apply', patch], dir);
-console.log('Client Projecteur préparé dans desktop/upstream.');
+const install = spawnSync(process.platform === 'win32' ? 'npm.cmd' : 'npm',
+  ['install', '--prefix', '.brand-tools', '--no-save', '--no-package-lock', '@resvg/resvg-js@2.6.2'],
+  { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' });
+if (install.status !== 0) throw new Error('Installation du générateur d’icônes impossible.');
+const render = spawnSync(process.execPath, [join(root, 'render-icons.mjs'), dir], { stdio: 'inherit' });
+if (render.status !== 0) throw new Error('Génération des icônes impossible.');
+console.log('Client z4 Anime préparé dans desktop/upstream.');

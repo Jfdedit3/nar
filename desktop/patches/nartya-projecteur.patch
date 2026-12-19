@@ -1,5 +1,5 @@
 diff --git a/crates/nartya-core/src/session.rs b/crates/nartya-core/src/session.rs
-index 45e137c..4562889 100644
+index 45e137c..71e1b47 100644
 --- a/crates/nartya-core/src/session.rs
 +++ b/crates/nartya-core/src/session.rs
 @@ -56,7 +56,7 @@ fn restrict_permissions(dir: &Path, file: &Path) {
@@ -7,12 +7,48 @@ index 45e137c..4562889 100644
      /// `base` : parent commun des dossiers de données de chaque app.
      pub fn init(base: &Path) -> Self {
 -        let dir = base.join("Nartya").join("shared");
-+        let dir = base.join("Projecteur").join("shared");
++        let dir = base.join("Z4Anime").join("shared");
          let _ = fs::create_dir_all(&dir);
          let file = dir.join(SESSION_FILE);
          restrict_permissions(&dir, &file);
+diff --git a/index.html b/index.html
+index 7d7e1b0..15b3537 100644
+--- a/index.html
++++ b/index.html
+@@ -3,8 +3,8 @@
+   <head>
+     <meta charset="UTF-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+-    <link rel="icon" type="image/png" href="/icon.png" />
+-    <title>Nartya</title>
++    <link rel="icon" type="image/svg+xml" href="/z4-anime-mark.svg" />
++    <title>z4 Anime</title>
+     <!-- Hôtes des visuels de fiche (bannières, affiches, logos) : connexion ouverte avant l'image. -->
+     <link rel="preconnect" href="https://artworks.thetvdb.com" />
+     <link rel="preconnect" href="https://s4.anilist.co" />
+diff --git a/public/z4-anime-mark.svg b/public/z4-anime-mark.svg
+new file mode 100644
+index 0000000..b8963a5
+--- /dev/null
++++ b/public/z4-anime-mark.svg
+@@ -0,0 +1,15 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
++  <defs>
++    <linearGradient id="bg" x2="1" y2="1">
++      <stop stop-color="#29232d"/>
++      <stop offset="1" stop-color="#101018"/>
++    </linearGradient>
++    <linearGradient id="z" x2="1" y2="1">
++      <stop stop-color="#ffad61"/>
++      <stop offset="1" stop-color="#ff512f"/>
++    </linearGradient>
++  </defs>
++  <rect x="4" y="4" width="248" height="248" rx="54" fill="url(#bg)" stroke="#40343d" stroke-width="4"/>
++  <path d="M48 61h150v27l-83 75h85v32H48v-27l84-76H48z" fill="url(#z)"/>
++  <path d="M57 112l28 17-28 17z" fill="#ff9850"/>
++</svg>
 diff --git a/src-tauri/src/deep_link.rs b/src-tauri/src/deep_link.rs
-index cae400d..3c92080 100644
+index cae400d..e62874e 100644
 --- a/src-tauri/src/deep_link.rs
 +++ b/src-tauri/src/deep_link.rs
 @@ -3,7 +3,7 @@ use tauri::{AppHandle, Emitter, Manager};
@@ -20,7 +56,7 @@ index cae400d..3c92080 100644
  use crate::window;
  
 -const PREFIX: &str = "nartya://";
-+const PREFIX: &str = "projecteur://";
++const PREFIX: &str = "z4anime://";
  const MAX_LEN: usize = 2048;
  
  #[derive(Debug, PartialEq)]
@@ -29,7 +65,7 @@ index cae400d..3c92080 100644
  /// Par deep-link ou par le serveur loopback (voie par défaut).
  fn is_auth_callback(url: &str) -> bool {
 -    if url.starts_with("nartya://auth-callback") {
-+    if url.starts_with("projecteur://auth-callback") {
++    if url.starts_with("z4anime://auth-callback") {
          return true;
      }
      url::Url::parse(url)
@@ -38,7 +74,7 @@ index cae400d..3c92080 100644
  }
  
 -/// `nartya://[open/]anime/<slug>`, `u/<handle>` ou `party/<code>` → route de l'app, sinon `None`.
-+/// `projecteur://[open/]anime/<slug>`, `u/<handle>` ou `party/<code>` → route de l'app, sinon `None`.
++/// `z4anime://[open/]anime/<slug>`, `u/<handle>` ou `party/<code>` → route de l'app, sinon `None`.
  fn parse_navigation(url: &str) -> Option<String> {
      let mut path = url.strip_prefix(PREFIX)?;
      if let Some(rest) = path.strip_prefix("open/") {
@@ -47,36 +83,36 @@ index cae400d..3c92080 100644
      fn route_anime() {
          assert_eq!(
 -            parse_navigation("nartya://anime/one-piece"),
-+            parse_navigation("projecteur://anime/one-piece"),
++            parse_navigation("z4anime://anime/one-piece"),
              Some("/anime/one-piece".into())
          );
          assert_eq!(
 -            parse_navigation("nartya://open/anime/naruto?x=1"),
-+            parse_navigation("projecteur://open/anime/naruto?x=1"),
++            parse_navigation("z4anime://open/anime/naruto?x=1"),
              Some("/anime/naruto".into())
          );
 -        assert_eq!(parse_navigation("nartya://anime/"), None);
-+        assert_eq!(parse_navigation("projecteur://anime/"), None);
++        assert_eq!(parse_navigation("z4anime://anime/"), None);
      }
  
      #[test]
      fn route_profil_nettoie_le_pseudo() {
          assert_eq!(
 -            parse_navigation("nartya://u/Zeleff_01"),
-+            parse_navigation("projecteur://u/Zeleff_01"),
++            parse_navigation("z4anime://u/Zeleff_01"),
              Some("/u/Zeleff_01".into())
          );
 -        assert_eq!(parse_navigation("nartya://u/a-b.c"), Some("/u/abc".into()));
 -        assert_eq!(parse_navigation("nartya://u/../x"), None);
-+        assert_eq!(parse_navigation("projecteur://u/a-b.c"), Some("/u/abc".into()));
-+        assert_eq!(parse_navigation("projecteur://u/../x"), None);
++        assert_eq!(parse_navigation("z4anime://u/a-b.c"), Some("/u/abc".into()));
++        assert_eq!(parse_navigation("z4anime://u/../x"), None);
      }
  
      #[test]
      fn route_party_en_majuscules() {
          assert_eq!(
 -            parse_navigation("nartya://party/ab12cd"),
-+            parse_navigation("projecteur://party/ab12cd"),
++            parse_navigation("z4anime://party/ab12cd"),
              Some("/party/AB12CD".into())
          );
      }
@@ -85,7 +121,7 @@ index cae400d..3c92080 100644
      fn retire_les_caracteres_dangereux() {
          assert_eq!(
 -            parse_navigation("nartya://anime/<script>alert(1)"),
-+            parse_navigation("projecteur://anime/<script>alert(1)"),
++            parse_navigation("z4anime://anime/<script>alert(1)"),
              Some("/anime/scriptalert(1)".into())
          );
      }
@@ -94,36 +130,36 @@ index cae400d..3c92080 100644
      fn schema_inconnu_ou_chemin_inconnu() {
          assert_eq!(parse_navigation("https://nartya.app/anime/x"), None);
 -        assert_eq!(parse_navigation("nartya://settings"), None);
-+        assert_eq!(parse_navigation("projecteur://settings"), None);
++        assert_eq!(parse_navigation("z4anime://settings"), None);
      }
  
      #[test]
      fn callback_oauth() {
 -        assert!(is_auth_callback("nartya://auth-callback#access_token=x"));
-+        assert!(is_auth_callback("projecteur://auth-callback#access_token=x"));
++        assert!(is_auth_callback("z4anime://auth-callback#access_token=x"));
          assert!(is_auth_callback(
              "http://127.0.0.1:41234/auth-callback?code=1"
          ));
          assert!(!is_auth_callback("http://localhost:41234/auth-callback"));
 -        assert!(!is_auth_callback("nartya://anime/x"));
-+        assert!(!is_auth_callback("projecteur://anime/x"));
++        assert!(!is_auth_callback("z4anime://anime/x"));
      }
  
      #[test]
      fn classement() {
 -        assert_eq!(classify("nartya://auth-callback"), Some(Link::AuthCallback));
-+        assert_eq!(classify("projecteur://auth-callback"), Some(Link::AuthCallback));
++        assert_eq!(classify("z4anime://auth-callback"), Some(Link::AuthCallback));
          assert_eq!(
 -            classify("nartya://anime/a"),
-+            classify("projecteur://anime/a"),
++            classify("z4anime://anime/a"),
              Some(Link::Navigate("/anime/a".into()))
          );
 -        assert_eq!(classify("nartya://rien"), None);
-+        assert_eq!(classify("projecteur://rien"), None);
++        assert_eq!(classify("z4anime://rien"), None);
      }
  }
 diff --git a/src-tauri/src/lib.rs b/src-tauri/src/lib.rs
-index 0a88cd6..db7b254 100644
+index 0a88cd6..6656209 100644
 --- a/src-tauri/src/lib.rs
 +++ b/src-tauri/src/lib.rs
 @@ -112,20 +112,8 @@ pub fn run() {
@@ -154,7 +190,7 @@ index 0a88cd6..db7b254 100644
              // Même dossier de données qu'Electron (`%APPDATA%\nartya`) : les téléchargements
              // faits avec l'une ou l'autre coque restent dans la même bibliothèque.
 -            let data_dir = app.path().config_dir()?.join("nartya");
-+            let data_dir = app.path().config_dir()?.join("projecteur");
++            let data_dir = app.path().config_dir()?.join("z4-anime");
              let (doc, default_root, root) = downloads::open_root(&data_dir);
              let (parts, service) = tauri::async_runtime::block_on(stream::start(root.clone()));
              // Le cœur lance des tâches Tokio : les constructeurs s'exécutent dans le runtime de Tauri.
@@ -168,7 +204,7 @@ index 0a88cd6..db7b254 100644
              window::schedule_reveal_fallback(&handle, deferred);
              Ok(())
 diff --git a/src-tauri/src/window.rs b/src-tauri/src/window.rs
-index 861936a..e27d197 100644
+index 861936a..db1da27 100644
 --- a/src-tauri/src/window.rs
 +++ b/src-tauri/src/window.rs
 @@ -55,7 +55,7 @@ fn is_app_url(url: &url::Url) -> bool {
@@ -176,23 +212,23 @@ index 861936a..e27d197 100644
      let opener = app.clone();
      let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
 -        .title("Nartya")
-+        .title("Projecteur")
++        .title("z4 Anime")
          .inner_size(MIN_WIDTH, 880.0)
          // En dessous, la barre d'outils des épisodes passe sur deux lignes.
          .min_inner_size(MIN_WIDTH, MIN_HEIGHT)
 diff --git a/src-tauri/tauri.bundle.conf.json b/src-tauri/tauri.bundle.conf.json
-index f94a085..8ef0356 100644
+index f94a085..784ce04 100644
 --- a/src-tauri/tauri.bundle.conf.json
 +++ b/src-tauri/tauri.bundle.conf.json
 @@ -1,8 +1,7 @@
  {
 -  "mainBinaryName": "Nartya",
-+  "mainBinaryName": "Projecteur",
++  "mainBinaryName": "z4-anime",
    "bundle": {
      "active": true,
 -    "publisher": "NartyaTeam",
 -    "homepage": "https://nartya.app"
-+    "publisher": "Projecteur"
++    "publisher": "z4 Anime"
    }
  }
 diff --git a/src-tauri/tauri.bundle.windows.conf.json b/src-tauri/tauri.bundle.windows.conf.json
@@ -235,17 +271,17 @@ index 1ebd57f..f97d8b5 100644
      }
    }
 diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
-index 95e2529..5bba5da 100644
+index 95e2529..fbd59dc 100644
 --- a/src-tauri/tauri.conf.json
 +++ b/src-tauri/tauri.conf.json
 @@ -1,8 +1,8 @@
  {
    "$schema": "https://schema.tauri.app/config/2",
 -  "productName": "Nartya",
-+  "productName": "Projecteur",
++  "productName": "z4 Anime",
    "version": "1.41.4",
 -  "identifier": "com.nartya.app",
-+  "identifier": "app.projecteur.desktop",
++  "identifier": "app.z4anime.desktop",
    "build": {
      "frontendDist": "../dist",
      "devUrl": "http://localhost:5173",
@@ -271,12 +307,237 @@ index 95e2529..5bba5da 100644
 -      "desktop": { "schemes": ["nartya"] }
 +      "desktop": {
 +        "schemes": [
-+          "projecteur"
++          "z4anime"
 +        ]
 +      }
      }
    }
  }
+diff --git a/src/components/RustIntro.jsx b/src/components/RustIntro.jsx
+index 3898822..d63f06d 100644
+--- a/src/components/RustIntro.jsx
++++ b/src/components/RustIntro.jsx
+@@ -1,115 +1,10 @@
+-import { useEffect, useState } from "react";
+-import * as Dialog from "@radix-ui/react-dialog";
+-import { Cpu, HardDrive, X, Zap } from "lucide-react";
+-import { Fox } from "@/components/brand/NartyaMark";
+-import { platform } from "@/platform";
+-
+-const SEEN_KEY = "nartya.rustIntroSeen";
+ export const RUST_INTRO_DONE_EVENT = "nartya:rust-intro-done";
+ 
+-/** Desktop Tauri uniquement, et une seule fois. */
++// Le message de migration du client amont ne s'affiche pas dans z4 Anime.
+ export function rustIntroPending() {
+-  if (platform.name !== "tauri") return false;
+-  try {
+-    return !localStorage.getItem(SEEN_KEY);
+-  } catch {
+-    return false;
+-  }
+-}
+-
+-function RustGear({ className = "h-16 w-16" }) {
+-  const teeth = Array.from({ length: 12 }, (_, i) => i * 30);
+-  return (
+-    <svg viewBox="0 0 100 100" className={className} aria-hidden="true">
+-      <g fill="currentColor">
+-        {teeth.map((deg) => (
+-          <rect key={deg} x="44" y="2" width="12" height="14" rx="2" transform={`rotate(${deg} 50 50)`} />
+-        ))}
+-        <path
+-          fillRule="evenodd"
+-          d="M50 12a38 38 0 1 0 0 76a38 38 0 1 0 0-76zm0 14a24 24 0 1 1 0 48a24 24 0 1 1 0-48z"
+-        />
+-      </g>
+-      <text
+-        x="50"
+-        y="62"
+-        textAnchor="middle"
+-        fontSize="40"
+-        fontWeight="800"
+-        fontFamily="Georgia, serif"
+-        fill="currentColor"
+-      >
+-        R
+-      </text>
+-    </svg>
+-  );
++  return false;
+ }
+ 
+-const POINTS = [
+-  { icon: Cpu, title: "Beaucoup moins de RAM", text: "Plus de Chromium embarqué : l'app s'appuie sur le WebView du système." },
+-  { icon: Zap, title: "Plus réactive", text: "Le cœur (réseau, téléchargements, lecteur, watch party) tourne en Rust natif." },
+-  { icon: HardDrive, title: "Installeur 4× plus léger", text: "38 Mo au lieu de 149 Mo, et des mises à jour plus rapides." },
+-];
+-
+ export default function RustIntro() {
+-  const [open, setOpen] = useState(() => rustIntroPending());
+-
+-  useEffect(() => {
+-    if (!open) window.dispatchEvent(new Event(RUST_INTRO_DONE_EVENT));
+-  }, [open]);
+-
+-  const handleOpenChange = (next) => {
+-    if (next) return;
+-    try {
+-      localStorage.setItem(SEEN_KEY, "1");
+-    } catch {}
+-    setOpen(false);
+-  };
+-
+-  if (!open) return null;
+-
+-  return (
+-    <Dialog.Root open onOpenChange={handleOpenChange}>
+-      <Dialog.Portal>
+-        <Dialog.Overlay className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm animate-in fade-in-0" />
+-        <Dialog.Content className="fixed left-1/2 top-1/2 z-[101] w-[92vw] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-md border-2 border-border bg-surface shadow-card animate-in fade-in-0 zoom-in-95">
+-          <header className="relative border-b-2 border-border bg-gradient-to-br from-primary/25 via-surface to-[#CE422B]/20 px-5 pb-5 pt-6 text-center">
+-            <div className="flex items-center justify-center gap-5">
+-              <Fox className="h-20 w-20 text-primary" />
+-              <span className="font-impact text-3xl text-muted">×</span>
+-              <RustGear className="h-[72px] w-[72px] text-[#F26B3A]" />
+-            </div>
+-            <Dialog.Title className="t-impact mt-4 text-3xl">Nartya passe à Rust</Dialog.Title>
+-            <Dialog.Description className="mt-1.5 text-sm text-muted">
+-              L'app a été entièrement réécrite : même Nartya, en bien plus léger.
+-            </Dialog.Description>
+-            <Dialog.Close
+-              aria-label="Fermer"
+-              className="absolute right-3 top-3 rounded-md p-1.5 text-muted transition-colors hover:bg-text/10 hover:text-text"
+-            >
+-              <X size={18} />
+-            </Dialog.Close>
+-          </header>
+-
+-          <ul className="space-y-3 px-5 py-4">
+-            {POINTS.map(({ icon: Icon, title, text }) => (
+-              <li key={title} className="flex items-start gap-3">
+-                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md border-2 border-border bg-primary/10 text-primary">
+-                  <Icon size={18} />
+-                </span>
+-                <div className="min-w-0">
+-                  <p className="text-sm font-bold">{title}</p>
+-                  <p className="text-xs text-muted">{text}</p>
+-                </div>
+-              </li>
+-            ))}
+-          </ul>
+-
+-          <footer className="flex justify-end border-t-2 border-border px-5 py-3">
+-            <Dialog.Close className="btn-shu !px-5 !py-2 text-sm">Voir les nouveautés</Dialog.Close>
+-          </footer>
+-        </Dialog.Content>
+-      </Dialog.Portal>
+-    </Dialog.Root>
+-  );
++  return null;
+ }
+diff --git a/src/components/brand/NartyaMark.jsx b/src/components/brand/NartyaMark.jsx
+index aa7366f..86b83a0 100644
+--- a/src/components/brand/NartyaMark.jsx
++++ b/src/components/brand/NartyaMark.jsx
+@@ -1,58 +1,19 @@
+-const FOX_PATH =
+-  "M28 179C46 169 51 150 48 128C45 105 24 93 24 69C24 49 36 34 55 26C46 45 64 51 80 69L144 140V104C128 96 119 83 120 67L117 28L146 46Q157 42 168 45L195 24L190 69C191 85 185 96 175 103V165Q175 187 154 187H138L77 120V148C77 174 58 191 35 191ZM133 68L151 75L145 82L135 78ZM162 75L179 67L177 78L167 82Z";
+-
+-/** Le renard-N, en aplat `currentColor`. */
++// Le nom des exports est conservé pour les imports du client amont.
+ export function Fox({ className = "h-12 w-12", ...rest }) {
+-  return (
+-    <svg viewBox="18 18 190 190" className={className} fill="currentColor" aria-hidden="true" {...rest}>
+-      <path fillRule="evenodd" d={FOX_PATH} />
+-    </svg>
+-  );
++  return <img src="/z4-anime-mark.svg" alt="" className={className} aria-hidden="true" {...rest} />;
+ }
+ 
+-/** Le renard d'octobre : chapeau de sorcière, crocs et étincelles. `children` se dessine par-dessus. */
+-export function HalloweenFox({ className = "h-12 w-12", children, ...rest }) {
+-  return (
+-    <svg viewBox="30 8 204 204" className={className} aria-hidden="true" {...rest}>
+-      <path fill="currentColor" fillRule="evenodd" d={FOX_PATH} transform="translate(18 18)" />
+-      <path
+-        fill="#201C23"
+-        d="M160 106Q163 108 166 109L168 113L170 110Q177 112 184 110L186 113L188 109Q191 108 194 106Q190 119 177 119Q164 119 160 106Z"
+-      />
+-      <g className="halloween-fox__hat">
+-        <path
+-          d="M147 62L167 17Q171 11 178 16L196 29L181 27L195 65Z"
+-          fill="#A58AD8"
+-          stroke="#201C23"
+-          strokeWidth="4"
+-          strokeLinejoin="round"
+-        />
+-        <path d="M153 49L189 52L193 62L149 60Z" fill="#61477F" />
+-        <path d="M171 51L181 52L180 61L170 60Z" fill="#FFC66D" />
+-        <path d="M174 54L178 54.5L177.5 58L173.5 57.5Z" fill="#61477F" />
+-        <path
+-          d="M135 59Q170 65 207 60L213 70Q169 81 128 68Z"
+-          fill="#A58AD8"
+-          stroke="#201C23"
+-          strokeWidth="4"
+-          strokeLinejoin="round"
+-        />
+-      </g>
+-      <path className="halloween-fox__spark" d="M105 31L108 39L116 42L108 45L105 53L102 45L94 42L102 39Z" fill="#FFC66D" />
+-      <path className="halloween-fox__spark" d="M213 157L215 163L221 165L215 167L213 173L211 167L205 165L211 163Z" fill="#A58AD8" />
+-      {children}
+-    </svg>
+-  );
++export function HalloweenFox(props) {
++  return <Fox {...props} />;
+ }
+ 
+-/** Renard + « NARTYA » + mot de l'app en titre incliné. */
+-export function NartyaLockup({ word = "Anime", className = "" }) {
++export function NartyaLockup({ className = "" }) {
+   return (
+-    <div className={`flex items-center justify-center gap-4 ${className}`} role="img" aria-label={`Nartya ${word}`}>
+-      <Fox className="h-16 w-16 shrink-0 text-primary" />
++    <div className={`flex items-center justify-center gap-4 ${className}`} role="img" aria-label="z4 Anime">
++      <Fox className="h-16 w-16 shrink-0" />
+       <div className="text-left">
+-        <p className="text-sm font-medium uppercase tracking-[0.42em] text-primary">Nartya</p>
+-        <p className="t-impact mt-1 text-5xl text-text">{word}</p>
++        <p className="text-sm font-medium uppercase tracking-[0.42em] text-primary">z4</p>
++        <p className="t-impact mt-1 text-5xl text-text">Anime</p>
+       </div>
+     </div>
+   );
+diff --git a/src/components/layout/Sidebar.jsx b/src/components/layout/Sidebar.jsx
+index 7690962..5bf108f 100644
+--- a/src/components/layout/Sidebar.jsx
++++ b/src/components/layout/Sidebar.jsx
+@@ -8,8 +8,7 @@ import { usePlanningStore } from "@/stores/usePlanningStore";
+ import { useFriendsStore } from "@/stores/useFriendsStore";
+ import { useFollowedReleases } from "@/hooks/useFollowedReleases";
+ import { countNewReleases } from "@/utils/planning";
+-import { Fox, HalloweenFox } from "@/components/brand/NartyaMark";
+-import { isHalloween } from "@/lib/season";
++import { Fox } from "@/components/brand/NartyaMark";
+ import { Avatar } from "@/components/ui/Avatar";
+ import { resolveAvatar } from "@/api/profile";
+ import RoleBadge from "@/components/profile/RoleBadge";
+@@ -224,13 +223,9 @@ export default function Sidebar() {
+         }}
+       >
+         <div className="app-drag flex h-[84px] shrink-0 items-center gap-3 px-[14px]">
+-          {isHalloween() ? (
+-            <HalloweenFox className="-mx-0.5 h-10 w-10 shrink-0 text-primary" />
+-          ) : (
+-            <Fox className="h-9 w-9 shrink-0 text-primary" />
+-          )}
++          <Fox className="h-9 w-9 shrink-0" />
+           <div className="min-w-0 leading-none" style={fade}>
+-            <p className="whitespace-nowrap text-[0.62rem] font-bold uppercase tracking-[0.42em] text-primary">Nartya</p>
++            <p className="whitespace-nowrap text-[0.62rem] font-bold uppercase tracking-[0.42em] text-primary">z4</p>
+             <p className="t-impact mt-1.5 whitespace-nowrap text-xl">Anime</p>
+           </div>
+         </div>
 diff --git a/src/lib/hubAuth.js b/src/lib/hubAuth.js
 index d8f72fb..92a9c1b 100644
 --- a/src/lib/hubAuth.js
@@ -290,3 +551,29 @@ index d8f72fb..92a9c1b 100644
  
  /** `method === "website"` : hub introuvable, à traiter comme un échec par qui comptait sur lui. */
  export async function openHub(hubPresent = true) {
+diff --git a/src/pages/SearchHubPage.jsx b/src/pages/SearchHubPage.jsx
+index 4e2b114..508cd5a 100644
+--- a/src/pages/SearchHubPage.jsx
++++ b/src/pages/SearchHubPage.jsx
+@@ -426,7 +426,7 @@ export default function SearchHubPage() {
+         )}
+ 
+         <section className="mt-10 border-t border-white/[0.07] pt-7">
+-          <p className="eyebrow text-center">Catalogue Nartya</p>
++          <p className="eyebrow text-center">Catalogue z4 Anime</p>
+           <h2 className={`t-impact mt-2 block text-center text-3xl text-text ${committedSearch ? "mb-3" : "mb-7"}`}>{resultTitle}</h2>
+           {committedSearch && (
+             <p className="mb-7 text-center text-xs text-muted">
+diff --git a/src/pages/SettingsPage.jsx b/src/pages/SettingsPage.jsx
+index bede534..76b1bed 100644
+--- a/src/pages/SettingsPage.jsx
++++ b/src/pages/SettingsPage.jsx
+@@ -114,7 +114,7 @@ export default function SettingsPage() {
+             <div className="hidden items-center gap-3 md:flex">
+               <SettingsIcon size={15} className="text-primary" />
+               <span className="text-[0.62rem] font-bold uppercase tracking-[0.25em] text-primary">
+-                Réglages Nartya
++                Réglages z4 Anime
+               </span>
+               <span className="h-px w-14 bg-primary/40" />
+             </div>
