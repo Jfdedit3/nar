@@ -72,8 +72,8 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "CHANGE-ME",
-        "repo": "projecteur",
+        "owner": "Jfdedit3",
+        "repo": "nar",
         "releaseType": "release"
       }
     ],
@@ -83,3 +83,4 @@
     }
   }
 }
+
