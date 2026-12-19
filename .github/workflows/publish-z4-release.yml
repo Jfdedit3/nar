@@ -1,0 +1,55 @@
+name: Publish z4 Anime 1.0.0
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-z4-release.yml'
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download verified Windows artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run download 50433005593 --name z4-anime-windows --dir release-assets
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' installers < <(find release-assets -type f -iname '*.exe' -print0)
+          if [ "${#installers[@]}" -ne 1 ]; then
+            echo "Expected exactly one Windows installer" >&2
+            exit 1
+          fi
+          cp "${installers[0]}" z4-Anime-1.0.0-windows-setup.exe
+          sha256sum z4-Anime-1.0.0-windows-setup.exe > z4-Anime-1.0.0-windows-setup.exe.sha256
+          if gh release view z4-v1.0.0 >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite." >&2
+            exit 1
+          fi
+          cat > release-notes.md <<'NOTES'
+          Première version Windows de z4 Anime.
+
+          - Logo et nom z4 Anime
+          - Lecteur et connexion au compte Nartya intégrés
+          - Installateur Windows x64
+
+          Basé sur le client Nartya sous licence ISC. La connexion et la lecture nécessitent un compte et les services Nartya. L’installateur est non signé.
+          NOTES
+          gh release create z4-v1.0.0 \
+            z4-Anime-1.0.0-windows-setup.exe \
+            z4-Anime-1.0.0-windows-setup.exe.sha256 \
+            --target 53e03de1a66fb49412f192f886c72eefaded5f77 \
+            --title "z4 Anime 1.0.0" --notes-file release-notes.md
