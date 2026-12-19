@@ -46,6 +46,12 @@ console.log('Icônes z4 Anime générées.');
 // Android : icônes de lanceur, premier plan adaptatif et écrans de démarrage.
 const res = join(upstream, 'android/app/src/main/res');
 const renderSvg = (source) => Buffer.from(new Resvg(source).render().asPng());
+for (const api of ['v26', 'v33']) {
+  for (const name of ['ic_launcher.xml', 'ic_launcher_round.xml']) {
+    const file = join(res, 'mipmap-anydpi-' + api, name);
+    writeFileSync(file, readFileSync(file, 'utf8').replace('@android:color/transparent', '#17151a'));
+  }
+}
 const nestedMark = svg.toString().replace('<svg ', '<svg x="0" y="0" width="256" height="256" ');
 for (const [density, size] of Object.entries({mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192})) {
   const dir = join(res, 'mipmap-' + density);
