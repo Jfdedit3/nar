@@ -1,0 +1,85 @@
+{
+  "name": "projecteur",
+  "productName": "Projecteur",
+  "version": "0.1.0",
+  "description": "Client de bureau indépendant : catalogue de films et séries, favoris, historique et lecture de sources autorisées.",
+  "main": "src/main/main.js",
+  "private": true,
+  "license": "UNLICENSED",
+  "author": "Projecteur contributors",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/**/*.test.js\"",
+    "icons": "python3 scripts/make-icons.py",
+    "dist": "electron-builder --win --x64 && node scripts/patch-portable-icon.js",
+    "dist:dir": "electron-builder --win --x64 --dir",
+    "test:e2e": "node test/e2e/smoke.e2e.js"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9",
+    "hls.js": "^1.6.2"
+  },
+  "devDependencies": {
+    "electron": "^36.0.0",
+    "electron-builder": "^25.1.8",
+    "resedit": "^2.0.3"
+  },
+  "build": {
+    "appId": "app.projecteur.desktop",
+    "productName": "Projecteur",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json",
+      "!**/*.map"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false,
+      "verifyUpdateCodeSignature": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Projecteur",
+      "uninstallDisplayName": "Projecteur",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "artifactName": "${productName}-${version}-${arch}-setup.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "CHANGE-ME",
+        "repo": "projecteur",
+        "releaseType": "release"
+      }
+    ],
+    "afterPack": "./scripts/after-pack.js",
+    "portable": {
+      "artifactName": "${productName}-${version}-${arch}-portable.${ext}"
+    }
+  }
+}

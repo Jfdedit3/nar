@@ -1,0 +1,5 @@
+node_modules/
+dist/
+*.log
+.npm-install.log
+test/e2e/fixtures/

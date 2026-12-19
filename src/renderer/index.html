@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: http: data:; media-src 'self' https: http: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Projecteur</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">▶</span>
+        <span class="brand-name">Projecteur</span>
+      </div>
+      <nav class="nav">
+        <a href="#/catalog" data-nav="catalog">Catalogue</a>
+        <a href="#/favorites" data-nav="favorites">Favoris</a>
+        <a href="#/history" data-nav="history">Historique</a>
+        <a href="#/settings" data-nav="settings">Réglages</a>
+      </nav>
+      <div class="sidebar-foot" id="sidebar-foot"></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <form id="search-form" class="search" role="search">
+          <input id="search-input" type="search" placeholder="Rechercher un titre…" maxlength="100" autocomplete="off" />
+        </form>
+        <select id="filter-lang" aria-label="Langue">
+          <option value="">Toutes langues</option>
+          <option value="vf">VF</option>
+          <option value="vostfr">VOSTFR</option>
+          <option value="va">VA</option>
+        </select>
+        <label class="toggle"><input id="filter-verified" type="checkbox" /> Fiches vérifiées</label>
+      </header>
+      <div id="notice" class="notice" hidden></div>
+      <section id="view" class="view" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <script src="../../node_modules/hls.js/dist/hls.min.js"></script>
+  <script src="app.js"></script>
+  <script src="player.js"></script>
+</body>
+</html>

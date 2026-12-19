@@ -1,0 +1,20 @@
+{
+  "sources": [
+    {
+      "slug": "identifiant-de-la-fiche",
+      "season": "saison1",
+      "episode": 1,
+      "lang": "vf",
+      "label": "Mon serveur VF",
+      "url": "https://media.exemple.com/serie/saison1/episode1/index.m3u8"
+    },
+    {
+      "slug": "identifiant-de-la-fiche",
+      "season": "saison1",
+      "episode": 1,
+      "lang": "vostfr",
+      "label": "Mon serveur VOSTFR",
+      "url": "https://media.exemple.com/serie/saison1/episode1-vostfr.mp4"
+    }
+  ]
+}

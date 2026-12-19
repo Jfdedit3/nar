@@ -1,0 +1,42 @@
+name: Build Windows
+
+# Compile l'installateur (.exe NSIS) et la version portable sur un runner Windows natif.
+# Déclenchement manuel. Les artefacts sont dans l'onglet Actions (dossier dist).
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Tests unitaires
+        run: npm test
+
+      - name: Compiler les exécutables
+        run: npm run dist
+
+      - name: Publier les artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: projecteur-windows
+          path: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest.yml
+          if-no-files-found: error
