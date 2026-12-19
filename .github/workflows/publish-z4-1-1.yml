@@ -1,4 +1,4 @@
-name: Publish z4 Anime 1.1.0
+name: Publish z4 Anime 1.1.1
 
 on:
   workflow_run:
@@ -24,7 +24,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if gh release view z4-v1.1.0 >/dev/null 2>&1; then
+          if gh release view z4-v1.1.1 >/dev/null 2>&1; then
             echo "Release already exists; leaving it unchanged."
             exit 0
           fi
@@ -34,14 +34,14 @@ jobs:
             echo "Expected exactly one installer" >&2
             exit 1
           fi
-          cp "${installers[0]}" z4-Anime-1.1.0-windows-setup.exe
-          sha256sum z4-Anime-1.1.0-windows-setup.exe > z4-Anime-1.1.0-windows-setup.exe.sha256
+          cp "${installers[0]}" z4-Anime-1.1.1-windows-setup.exe
+          sha256sum z4-Anime-1.1.1-windows-setup.exe > z4-Anime-1.1.1-windows-setup.exe.sha256
           cat > notes.md <<'NOTES'
-          z4 Anime 1.1.0 pour Windows.
+          z4 Anime 1.1.1 pour Windows.
 
           - Retrait de l’intégration et des fenêtres Nartya Hub.
           - Anime4K avec sortie UHD, présentation jusqu’à 60 Hz, netteté, saturation et contraste.
           - Les images source sont répétées sans interpolation. Les performances dépendent du GPU.
           - Les services de catalogue et de compte Nartya restent nécessaires. Installateur non signé.
           NOTES
-          gh release create z4-v1.1.0 z4-Anime-1.1.0-windows-setup.exe z4-Anime-1.1.0-windows-setup.exe.sha256 --target "$HEAD_SHA" --title "z4 Anime 1.1.0" --notes-file notes.md
+          gh release create z4-v1.1.1 z4-Anime-1.1.1-windows-setup.exe z4-Anime-1.1.1-windows-setup.exe.sha256 --target "$HEAD_SHA" --title "z4 Anime 1.1.1" --notes-file notes.md
