@@ -1,162 +1,41 @@
 # Projecteur
 
-Client de bureau **Windows** (Electron) pour parcourir un catalogue de films et séries,
-gérer ses favoris, son historique et sa reprise de lecture, et lire **des sources que vous
-avez le droit d'utiliser**.
+Application Windows Electron indépendante pour parcourir des métadonnées et lire des sources vidéo autorisées configurées par l’utilisateur.
 
-Projecteur est un projet indépendant. Il n'est ni affilié à NartyaTeam, ni approuvé par
-elle, et n'embarque aucun contenu.
+## Catalogues
 
-## Ce que fait l'application
+Dans **Réglages**, choisissez Nartya pour les anime ou TMDB pour les films et séries. L’API publique Nartya documentée dans [openapi.yaml](https://github.com/NartyaTeam/nartya/blob/main/docs/openapi.yaml) ne propose pas de catalogue de films et séries généralistes. Aucun accès privé Nartya Movies n’est intégré.
 
-- Catalogue, recherche, filtres (langue VF / VOSTFR / VA, fiches vérifiées AniList) et pagination.
-- Fiche : affiche, synopsis, note, année, genres, saisons, épisodes et langues disponibles.
-- Lecteur HTML5 et HLS (hls.js) avec bascule de langue, reprise de lecture et raccourcis
-  (espace, flèches, `F` plein écran).
-- Favoris et historique, stockés dans une base **SQLite** locale.
-- Connexion **Discord OAuth2** (PKCE, sans secret) ; le jeton est chiffré par Windows.
-- Clé d'API **chiffrée** par DPAPI (`safeStorage`) ; refus d'écrire le secret sans chiffrement.
-- Limitation automatique des requêtes aux plafonds documentés de l'API.
-- Mises à jour automatiques (electron-updater, GitHub Releases) pour la version installée.
-- Deux livrables : **installateur `.exe`** (NSIS) et **version portable `.exe`**.
+- **Nartya** — créez une clé personnelle `nk_…` depuis Nartya, puis enregistrez-la dans les réglages. La clé donne accès aux métadonnées publiques des anime.
+- **TMDB** — créez un compte sur [TMDB](https://www.themoviedb.org/), demandez un accès API dans vos paramètres et copiez le jeton **API Read Access Token** dans les réglages de Projecteur. Choisissez TMDB comme source. Films et séries disposent d’onglets séparés. Le bouton de test vérifie l’accès au catalogue.
 
-## Ce que l'application ne fait pas, et pourquoi
+This product uses the TMDB API but is not endorsed or certified by TMDB. Consultez les conditions de TMDB avant toute diffusion.
 
-**1. L'API publique ne fournit que des métadonnées anime/manga.** La spécification publique
-(`docs/openapi.yaml` du dépôt NartyaTeam/nartya) ne contient aucune route de films ou de séries.
-Projecteur affiche donc ce que l'API renvoie ; il n'invente aucun catalogue. Si vous obtenez
-un accès à une API de films officielle, seule la couche `src/main/catalog.js` est à adapter.
+## Discord
 
-**2. Aucune vidéo n'est résolue ni fournie.** La même spécification indique que les routes de
-lecture (`/sources/recipe`, `/streams/{id}`) sont réservées à l'application officielle : une
-clé d'API reçoit `403`, « pour que l'API ne serve pas de résolveur de vidéos à des services
-tiers ». Projecteur **n'appelle jamais ces routes** (un test vérifie ce point) et ne contourne
-pas leur restriction. Les hébergeurs dont l'API se sert sont des sites tiers : Projecteur ne
-s'y connecte pas.
+1. Créez une application dans le [portail développeur Discord](https://discord.com/developers/applications).
+2. Dans **OAuth2**, activez **Public Client** et ajoutez exactement `http://127.0.0.1:53682/callback` aux redirections.
+3. Copiez l’Application ID dans **Réglages → Compte Discord**, enregistrez puis connectez-vous.
 
-**3. Lecture uniquement depuis des sources autorisées que vous déclarez.** Le lecteur lit les
-flux listés dans `sources.json` (voir plus bas) : votre propre serveur, un hébergement dont
-vous détenez les droits, ou une source sous licence. Le dépôt ne contient aucune adresse de
-flux.
+La connexion utilise OAuth2 avec PKCE et le scope `identify`. Le navigateur système ouvre la page Discord. Le port local 53682 doit être disponible. Ce compte est propre à Projecteur et ne donne pas accès à un compte Nartya.
 
-Le code de NartyaTeam est sous licence ISC. Projecteur n'en reprend aucune ligne : seuls la
-spécification publique de l'API et son format ont été consultés.
+## Lecture
 
-## Installation (utilisateur)
+Les API de métadonnées ne fournissent pas de flux vidéo autorisés. Déclarez vos propres sources dans `%APPDATA%\Projecteur\sources.json` (voir `sources.example.json`). Pour TMDB, les identifiants sont `tmdb-m-123` pour un film avec la saison `film` et l’épisode 1, ou `tmdb-t-123` avec une saison comme `saison1`. Les identifiants exacts sont visibles dans l’adresse de la fiche. Les flux HLS et les fichiers vidéo directs sont pris en charge.
 
-1. Téléchargez `Projecteur-<version>-x64-setup.exe` (installateur) ou
-   `Projecteur-<version>-x64-portable.exe` (sans installation).
-2. Lancez-le. Windows peut afficher un avertissement tant que l'exécutable n'est pas signé
-   (« Éditeur inconnu ») : vérifiez la provenance avant d'exécuter.
-3. Dans **Réglages**, enregistrez votre clé d'API (voir ci-dessous).
+Les clés et jetons sont protégés par le stockage sécurisé du système. L’application refuse leur enregistrement si le chiffrement est indisponible.
 
-> La version portable ne se met pas à jour toute seule : l'application signale seulement
-> qu'une nouvelle version existe. Seule la version installée télécharge les mises à jour.
+## Développement
 
-## Configuration
-
-### 1. Clé d'API Nartya
-
-Créez une clé dans l'application Nartya (**Paramètres → Clés d'API**, compte avec Discord
-lié). Collez-la dans **Réglages → Clé d'API**. Elle est chiffrée et stockée dans le dossier
-des données utilisateur de Projecteur (`%APPDATA%\Projecteur\secrets.json`), jamais en clair.
-
-Limites respectées automatiquement : 60 requêtes/min pour toutes les routes, 20/min de plus
-pour la recherche, une nouvelle tentative après `RateLimit-Reset` en cas de `429`. Les réponses
-sont mises en cache localement.
-
-### 2. Connexion Discord (facultatif)
-
-1. Créez une application sur <https://discord.com/developers/applications>.
-2. Dans **OAuth2 → Redirects**, ajoutez exactement : `http://127.0.0.1:53682/callback`.
-3. Copiez l'**Application ID** dans **Réglages → Compte Discord**, puis cliquez sur
-   **Se connecter avec Discord**.
-
-Aucun secret client n'est nécessaire (PKCE). Seul le scope `identify` est demandé.
-
-### 3. Sources de lecture autorisées
-
-Créez le fichier `%APPDATA%\Projecteur\sources.json` (le chemin exact est affiché dans
-**Réglages**). Un modèle est fourni : `sources.example.json`.
-
-```json
-{
-  "sources": [
-    {
-      "slug": "identifiant-de-la-fiche",
-      "season": "saison1",
-      "episode": 1,
-      "lang": "vf",
-      "label": "Mon serveur VF",
-      "url": "https://media.exemple.com/serie/episode1/index.m3u8"
-    }
-  ]
-}
+```powershell
+npm ci
+npm test
+npm start
+npm run dist
 ```
 
-- `slug` : identifiant de la fiche dans le catalogue (visible dans l'adresse de la fiche).
-- `season` : identifiant de saison (`saison1`, …) ; `episode` : numéro d'épisode.
-- `lang` : `vf`, `vostfr` ou `va`. `url` : `https://` ou `http://`, en `.m3u8` (HLS) ou fichier
-  vidéo direct (`.mp4`, `.webm`). Les autres protocoles sont refusés.
+Le workflow **Build Windows** produit les exécutables dans les artefacts GitHub Actions. L’installateur est recommandé pour les mises à jour. Pour activer la publication des mises à jour, configurez le dépôt GitHub dans `package.json` et publiez les fichiers de mise à jour dans une release. Les exécutables non signés peuvent déclencher SmartScreen.
 
-Les entrées invalides sont ignorées et signalées dans **Réglages**.
+## Limites
 
-## Compiler depuis les sources
-
-Prérequis : Node.js 22 ou plus récent (le module SQLite intégré `node:sqlite` l'exige).
-
-> **Limite connue** : depuis Linux, la version portable est produite et vérifiée, mais
-> l'installateur NSIS ne l'est pas : electron-builder exécute alors l'installateur sous Wine
-> pour générer le désinstallateur, et cette étape échoue dans l'environnement de test.
-> Pour l'installateur, utilisez le workflow Windows (ci-dessous) sur un runner Windows natif.
-
-```bash
-npm install
-npm test                      # tests unitaires
-xvfb-run -a npm run test:e2e  # bout en bout sous Linux : Electron + faux serveur d'API + ffmpeg
-npm run icons                 # régénère assets/icon.png et assets/icon.ico (PIL requis)
-npm run dist                  # produit les deux .exe Windows dans dist/
-npm start                     # lance l'application en développement
-```
-
-Sorties : `dist/Projecteur-0.1.0-x64-setup.exe` (installateur) et
-`dist/Projecteur-0.1.0-x64-portable.exe` (portable).
-
-Pour compiler sur Windows, utilisez le workflow `.github/workflows/build-windows.yml`
-(déclenchement manuel, ou à chaque tag `v*`) : il produit les mêmes fichiers en artefacts.
-
-### Publication et mises à jour
-
-1. Dans `package.json`, remplacez `"owner": "CHANGE-ME"` par votre compte GitHub.
-2. Publiez une release GitHub `v0.1.0` contenant `latest.yml`, le `.exe` d'installation et le
-   fichier `.blockmap` produits par `npm run dist`.
-3. Pour une vraie diffusion, **signez** les exécutables avec un certificat de signature de code :
-   sans signature, Windows SmartScreen et les mises à jour automatiques sont moins fiables.
-
-## Variables d'environnement (facultatives)
-
-| Variable | Rôle |
-| --- | --- |
-| `PROJECTEUR_API_BASE` | Adresse de l'API (défaut : `https://anime.nartya.app/v1`). |
-| `PROJECTEUR_DISCORD_CLIENT_ID` | Identifiant d'application Discord, à défaut de le saisir dans les réglages. |
-
-`PROJECTEUR_E2E_INSECURE_STORAGE=1` existe uniquement pour les tests automatisés : il désactive
-le chiffrement des secrets et est **ignoré dans une version empaquetée**.
-
-## Structure
-
-```
-src/main/      processus principal : fenêtre, IPC, base SQLite, API, secrets, Discord, mises à jour
-src/preload/   pont sécurisé (liste blanche de canaux IPC)
-src/renderer/  interface (HTML, CSS, JavaScript sans bundler) et lecteur
-test/          tests unitaires (node:test) et test de bout en bout (Electron)
-scripts/       génération des icônes
-```
-
-## Sécurité
-
-- `contextIsolation`, `sandbox`, pas de `nodeIntegration`, CSP stricte, pas de permissions
-  navigateur, liens externes ouverts dans le navigateur par le système.
-- Requêtes SQL paramétrées. Identifiants d'API et de route validés avant tout appel.
-- Les secrets ne quittent jamais le processus principal : le renderer ne voit jamais la clé.
-- Signalement de failles : voir votre politique de sécurité propre au projet.
+Les films et séries de TMDB sont des métadonnées. Les langues et la disponibilité de lecture dépendent des sources autorisées configurées. La connexion Discord réelle nécessite votre Application ID et une configuration Discord valide.
