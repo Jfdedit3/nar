@@ -1,8 +1,169 @@
+diff --git a/crates/nartya-core/src/hub.rs b/crates/nartya-core/src/hub.rs
+deleted file mode 100644
+index f9012ed..0000000
+--- a/crates/nartya-core/src/hub.rs
++++ /dev/null
+@@ -1,135 +0,0 @@
+-//! Le Hub tient la session partagée à jour : l'app le lance et sait le retrouver.
+-
+-use std::{
+-    path::PathBuf,
+-    process::{Command, Stdio},
+-};
+-
+-use serde_json::{json, Value};
+-
+-use crate::{config::SITE_URL, host::Host, session::SharedSession};
+-
+-#[derive(Clone, Copy, PartialEq)]
+-pub enum Mode {
+-    /// Zone de notification.
+-    Hidden,
+-    Minimize,
+-    Visible,
+-}
+-
+-/// Lancée par le Hub : pas d'onboarding « Découvre le Hub ».
+-pub fn is_managed() -> bool {
+-    std::env::args().any(|a| a == "--hub-managed")
+-        || std::env::var("NARTYA_HUB").as_deref() == Ok("1")
+-}
+-
+-/// `nartya-hub://` n'est pas toujours enregistré par l'installeur : l'exécutable d'abord.
+-fn exe_candidates() -> Vec<PathBuf> {
+-    #[cfg(windows)]
+-    {
+-        let env_dir = |var: &str| std::env::var_os(var).map(PathBuf::from);
+-        [
+-            env_dir("LOCALAPPDATA").map(|d| d.join("Programs")),
+-            env_dir("ProgramFiles"),
+-            env_dir("ProgramFiles(x86)"),
+-        ]
+-        .into_iter()
+-        .flatten()
+-        .map(|d| d.join("Nartya Hub").join("Nartya Hub.exe"))
+-        .collect()
+-    }
+-    #[cfg(target_os = "macos")]
+-    {
+-        // L'exécutable est dans le paquet : le dossier `.app` ne se lance pas par `Command`.
+-        let rel = PathBuf::from("Nartya Hub.app/Contents/MacOS/Nartya Hub");
+-        let mut dirs = vec![PathBuf::from("/Applications")];
+-        if let Some(home) = std::env::var_os("HOME") {
+-            dirs.push(PathBuf::from(home).join("Applications"));
+-        }
+-        dirs.into_iter().map(|d| d.join(&rel)).collect()
+-    }
+-    #[cfg(target_os = "linux")]
+-    {
+-        vec![
+-            PathBuf::from("/opt/Nartya Hub/nartya-hub"),
+-            PathBuf::from("/usr/bin/nartya-hub"),
+-        ]
+-    }
+-    // Android et iOS : pas de Hub à lancer.
+-    #[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
+-    {
+-        Vec::new()
+-    }
+-}
+-
+-pub fn resolve_exe(session: &SharedSession) -> Option<PathBuf> {
+-    let marker = session
+-        .hub_info()
+-        .and_then(|info| info.get("exePath")?.as_str().map(PathBuf::from));
+-    marker
+-        .into_iter()
+-        .chain(exe_candidates())
+-        .find(|p| p.exists())
+-}
+-
+-/// `None` si indéterminable.
+-fn is_running(exe: &std::path::Path) -> Option<bool> {
+-    let name = exe.file_name()?.to_string_lossy().to_lowercase();
+-    let mut sys = sysinfo::System::new();
+-    sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+-    Some(
+-        sys.processes()
+-            .values()
+-            .any(|p| p.name().to_string_lossy().to_lowercase() == name),
+-    )
+-}
+-
+-/// Le verrou d'instance du Hub évite les doublons.
+-pub fn launch(session: &SharedSession, mode: Mode) -> bool {
+-    let Some(exe) = resolve_exe(session) else {
+-        return false;
+-    };
+-    let mut cmd = Command::new(&exe);
+-    match mode {
+-        Mode::Hidden => cmd.arg("--hidden"),
+-        Mode::Minimize => cmd.arg("--minimize"),
+-        Mode::Visible => &mut cmd,
+-    };
+-    // Le Hub lit NODE_ENV : hérité du dev de l'app, il se croirait en dev.
+-    cmd.env("NODE_ENV", "production")
+-        .stdin(Stdio::null())
+-        .stdout(Stdio::null())
+-        .stderr(Stdio::null());
+-    #[cfg(windows)]
+-    {
+-        use std::os::windows::process::CommandExt;
+-        // DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW
+-        cmd.creation_flags(0x0000_0008 | 0x0000_0200 | 0x0800_0000);
+-    }
+-    cmd.spawn().is_ok()
+-}
+-
+-/// C'est lui qui rafraîchit la session.
+-pub fn ensure_running(session: &SharedSession) {
+-    let Some(exe) = resolve_exe(session) else {
+-        return;
+-    };
+-    if is_running(&exe) == Some(true) {
+-        return;
+-    }
+-    launch(session, Mode::Hidden);
+-}
+-
+-/// Exécutable, sinon `nartya-hub://`, sinon le site. `method: "website"` : Hub non ouvert.
+-pub fn open(host: &dyn Host, session: &SharedSession) -> Value {
+-    if launch(session, Mode::Visible) {
+-        return json!({ "success": true, "method": "exe" });
+-    }
+-    if host.open_url("nartya-hub://open").is_ok() {
+-        return json!({ "success": true, "method": "protocol" });
+-    }
+-    if host.open_url(&format!("{SITE_URL}/")).is_ok() {
+-        return json!({ "success": true, "method": "website" });
+-    }
+-    json!({ "success": false, "method": null })
+-}
+diff --git a/crates/nartya-core/src/lib.rs b/crates/nartya-core/src/lib.rs
+index 724ba4c..beb78d1 100644
+--- a/crates/nartya-core/src/lib.rs
++++ b/crates/nartya-core/src/lib.rs
+@@ -9,7 +9,6 @@ pub mod config;
+ pub mod discord;
+ pub mod downloads;
+ pub mod host;
+-pub mod hub;
+ pub mod oauth;
+ pub mod party;
+ pub mod session;
 diff --git a/crates/nartya-core/src/session.rs b/crates/nartya-core/src/session.rs
-index 45e137c..71e1b47 100644
+index 45e137c..c4acc47 100644
 --- a/crates/nartya-core/src/session.rs
 +++ b/crates/nartya-core/src/session.rs
-@@ -56,7 +56,7 @@ fn restrict_permissions(dir: &Path, file: &Path) {
+@@ -14,7 +14,6 @@ use notify::{RecommendedWatcher, RecursiveMode, Watcher};
+ use serde_json::{Map, Value};
+ 
+ const SESSION_FILE: &str = "session.json";
+-const HUB_FILE: &str = "hub.json";
+ const DEBOUNCE: Duration = Duration::from_millis(150);
+ const MAX_TOKEN_LEN: usize = 16_384;
+ 
+@@ -56,7 +55,7 @@ fn restrict_permissions(dir: &Path, file: &Path) {
  impl SharedSession {
      /// `base` : parent commun des dossiers de données de chaque app.
      pub fn init(base: &Path) -> Self {
@@ -11,6 +172,36 @@ index 45e137c..71e1b47 100644
          let _ = fs::create_dir_all(&dir);
          let file = dir.join(SESSION_FILE);
          restrict_permissions(&dir, &file);
+@@ -120,14 +119,6 @@ impl SharedSession {
+         parse_access_token(&self.get("nartya-auth")?)
+     }
+ 
+-    /// Écrit par le Hub : `{version, lastSeen, exePath}`, `None` s'il n'a jamais tourné ici.
+-    pub fn hub_info(&self) -> Option<Value> {
+-        let raw = fs::read_to_string(self.dir.join(HUB_FILE)).ok()?;
+-        serde_json::from_str::<Value>(&raw)
+-            .ok()
+-            .filter(Value::is_object)
+-    }
+-
+     /// On surveille le dossier : le fichier est remplacé, pas modifié.
+     /// `on_change` reçoit la nouvelle valeur brute de `nartya-auth`, `None` = déconnexion.
+     pub fn watch(self: &std::sync::Arc<Self>, on_change: impl Fn(Option<String>) + Send + 'static) {
+@@ -270,14 +261,6 @@ mod tests {
+         assert_eq!(parse_access_token(&long), None);
+     }
+ 
+-    #[test]
+-    fn info_du_hub() {
+-        let (_tmp, s) = session();
+-        assert!(s.hub_info().is_none());
+-        fs::write(s.dir.join(HUB_FILE), r#"{"version":"1.2.3"}"#).unwrap();
+-        assert_eq!(s.hub_info().unwrap()["version"], "1.2.3");
+-    }
+-
+     #[test]
+     fn surveillance_d_un_changement_externe() {
+         let (_tmp, s) = session();
 diff --git a/index.html b/index.html
 index 7d7e1b0..15b3537 100644
 --- a/index.html
@@ -47,6 +238,80 @@ index 0000000..b8963a5
 +  <path d="M48 61h150v27l-83 75h85v32H48v-27l84-76H48z" fill="url(#z)"/>
 +  <path d="M57 112l28 17-28 17z" fill="#ff9850"/>
 +</svg>
+diff --git a/src-tauri/build.rs b/src-tauri/build.rs
+index fdce4a3..ee678ca 100644
+--- a/src-tauri/build.rs
++++ b/src-tauri/build.rs
+@@ -4,9 +4,6 @@ const COMMANDS: &[&str] = &[
+     "open_external",
+     "app_quit",
+     "app_focus",
+-    "hub_is_managed",
+-    "hub_get_info",
+-    "hub_open",
+     "get_version",
+     "get_machine_id",
+     "get_anime4k_capabilities",
+diff --git a/src-tauri/capabilities/main.json b/src-tauri/capabilities/main.json
+index 96ee918..02d1882 100644
+--- a/src-tauri/capabilities/main.json
++++ b/src-tauri/capabilities/main.json
+@@ -10,9 +10,6 @@
+     "allow-open-external",
+     "allow-app-quit",
+     "allow-app-focus",
+-    "allow-hub-is-managed",
+-    "allow-hub-get-info",
+-    "allow-hub-open",
+     "allow-get-version",
+     "allow-get-machine-id",
+     "allow-get-anime4k-capabilities",
+diff --git a/src-tauri/src/commands.rs b/src-tauri/src/commands.rs
+index c989e44..92887c1 100644
+--- a/src-tauri/src/commands.rs
++++ b/src-tauri/src/commands.rs
+@@ -4,8 +4,7 @@ use tauri_plugin_opener::OpenerExt;
+ 
+ use crate::{
+     captcha,
+-    host::TauriHost,
+-    hub, oauth,
++    oauth,
+     session::{is_session_key, SharedSession},
+     state::AppState,
+     system,
+@@ -32,29 +31,9 @@ pub fn app_quit(app: AppHandle) -> Value {
+     json!({ "success": true })
+ }
+ 
+-/// Session arrivée du Hub : l'app passe devant, et le Hub se réduit.
+ #[tauri::command(async)]
+-pub fn app_focus(app: AppHandle, session: Session) -> Value {
+-    let focused = window::force_focus_main(&app);
+-    if focused {
+-        hub::launch(&session, hub::Mode::Minimize);
+-    }
+-    json!({ "success": focused })
+-}
+-
+-#[tauri::command]
+-pub fn hub_is_managed() -> bool {
+-    hub::is_managed()
+-}
+-
+-#[tauri::command(async)]
+-pub fn hub_get_info(session: Session) -> Option<Value> {
+-    session.hub_info()
+-}
+-
+-#[tauri::command(async)]
+-pub fn hub_open(app: AppHandle, session: Session) -> Value {
+-    hub::open(&TauriHost(app), &session)
++pub fn app_focus(app: AppHandle) -> Value {
++    json!({ "success": window::force_focus_main(&app) })
+ }
+ 
+ #[tauri::command]
 diff --git a/src-tauri/src/deep_link.rs b/src-tauri/src/deep_link.rs
 index cae400d..e62874e 100644
 --- a/src-tauri/src/deep_link.rs
@@ -159,10 +424,29 @@ index cae400d..e62874e 100644
      }
  }
 diff --git a/src-tauri/src/lib.rs b/src-tauri/src/lib.rs
-index 0a88cd6..6656209 100644
+index 0a88cd6..6beb638 100644
 --- a/src-tauri/src/lib.rs
 +++ b/src-tauri/src/lib.rs
-@@ -112,20 +112,8 @@ pub fn run() {
+@@ -9,7 +9,7 @@ mod window;
+ 
+ // Le cœur est partagé avec les autres coques ; les modules de la coque l'atteignent par ces chemins.
+ pub use nartya_core::{
+-    cast, config, discord, downloads, hub, oauth, party, session, stream, system, url_guard,
++    cast, config, discord, downloads, oauth, party, session, stream, system, url_guard,
+ };
+ 
+ use std::sync::Arc;
+@@ -46,9 +46,6 @@ pub fn run() {
+             commands::open_external,
+             commands::app_quit,
+             commands::app_focus,
+-            commands::hub_is_managed,
+-            commands::hub_get_info,
+-            commands::hub_open,
+             commands::get_version,
+             commands::get_machine_id,
+             commands::get_anime4k_capabilities,
+@@ -112,20 +109,8 @@ pub fn run() {
                  let _ = notify.emit_to("main", "session:changed", value);
              });
  
@@ -185,7 +469,7 @@ index 0a88cd6..6656209 100644
              handle.state::<state::AppState>().set_defer_reveal(deferred);
  
              // Même canal que le deep-link.
-@@ -137,7 +125,7 @@ pub fn run() {
+@@ -137,7 +122,7 @@ pub fn run() {
              }
              // Même dossier de données qu'Electron (`%APPDATA%\nartya`) : les téléchargements
              // faits avec l'une ou l'autre coque restent dans la même bibliothèque.
@@ -194,7 +478,7 @@ index 0a88cd6..6656209 100644
              let (doc, default_root, root) = downloads::open_root(&data_dir);
              let (parts, service) = tauri::async_runtime::block_on(stream::start(root.clone()));
              // Le cœur lance des tâches Tokio : les constructeurs s'exécutent dans le runtime de Tauri.
-@@ -175,7 +163,7 @@ pub fn run() {
+@@ -175,7 +160,7 @@ pub fn run() {
                  }
              }
  
@@ -271,16 +555,17 @@ index 1ebd57f..f97d8b5 100644
      }
    }
 diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
-index 95e2529..fbd59dc 100644
+index 95e2529..c25d7d0 100644
 --- a/src-tauri/tauri.conf.json
 +++ b/src-tauri/tauri.conf.json
 @@ -1,8 +1,8 @@
  {
    "$schema": "https://schema.tauri.app/config/2",
 -  "productName": "Nartya",
-+  "productName": "z4 Anime",
-   "version": "1.41.4",
+-  "version": "1.41.4",
 -  "identifier": "com.nartya.app",
++  "productName": "z4 Anime",
++  "version": "1.1.0",
 +  "identifier": "app.z4anime.desktop",
    "build": {
      "frontendDist": "../dist",
@@ -313,6 +598,527 @@ index 95e2529..fbd59dc 100644
      }
    }
  }
+diff --git a/src/App.jsx b/src/App.jsx
+index 2bac8d2..1b60ba0 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -4,14 +4,11 @@ import { Routes, Route, Navigate, useLocation, useNavigate } from "react-router-
+ import { useAuthStore } from "@/stores/useAuthStore";
+ import { useBanStore } from "@/stores/useBanStore";
+ import BanScreen from "@/components/BanScreen";
+-import ReviewPrompt from "@/components/ReviewPrompt";
+ import { useDeviceStore } from "@/stores/useDeviceStore";
+-import UpdateRequiredScreen from "@/components/UpdateRequiredScreen";
+ import { useListsStore } from "@/stores/useListsStore";
+ import { useFavoritesStore } from "@/stores/useFavoritesStore";
+ import { revalidateAll } from "@/hooks/useCachedResource";
+ import { useClientHeartbeat } from "@/hooks/useClientHeartbeat";
+-import { useVersionGate } from "@/hooks/useVersionGate";
+ import { useNetworkStore } from "@/stores/useNetworkStore";
+ import { useDownloadsStore } from "@/stores/useDownloadsStore";
+ import { setMaxConcurrentDownloads } from "@/api/downloads";
+@@ -22,8 +19,8 @@ import AppLayout from "@/components/layout/AppLayout";
+ import MobileLayout from "@/mobile/MobileLayout";
+ import ProtectedRoute from "@/components/layout/ProtectedRoute";
+ import OfflineBanner from "@/components/OfflineBanner";
+-import { WatchPartyProvider } from "@/contexts/WatchPartyProvider";
+-import { UpdatePolicyProvider } from "@/contexts/UpdatePolicyContext";
++
++
+ import SignOutModal from "@/components/SignOutModal";
+ import { useSignOutModalStore } from "@/stores/useSignOutModalStore";
+ import { useProfilesStore } from "@/stores/useProfilesStore";
+@@ -32,7 +29,6 @@ const ProfileGate = lazy(() => import("@/components/profiles/ProfileGate"));
+ 
+ // Chargées à l'ouverture de leur route : Artplayer et hls.js restent hors du démarrage.
+ const LoginPage = lazy(() => import("@/pages/LoginPage"));
+-const DiscordReauthModal = lazy(() => import("@/components/DiscordReauthModal"));
+ const HomePage = lazy(() => import("@/pages/HomePage"));
+ const MangaHomePage = lazy(() => import("@/pages/MangaHomePage"));
+ const AnimePage = lazy(() => import("@/pages/AnimePage"));
+@@ -40,7 +36,6 @@ const GenrePage = lazy(() => import("@/pages/GenrePage"));
+ const CreditPage = lazy(() => import("@/pages/CreditPage"));
+ const SearchPage = lazy(() => import("@/pages/SearchPage"));
+ const MobileSearchPage = lazy(() => import("@/mobile/MobileSearchPage"));
+-const MobileChangelogPage = lazy(() => import("@/mobile/MobileChangelogPage"));
+ const SearchHubPage = lazy(() => import("@/pages/SearchHubPage"));
+ const PlanningPage = lazy(() => import("@/pages/PlanningPage"));
+ const UpcomingPage = lazy(() => import("@/pages/UpcomingPage"));
+@@ -49,34 +44,13 @@ const ScanReaderPage = lazy(() => import("@/pages/ScanReaderPage"));
+ const FavoritesPage = lazy(() => import("@/pages/FavoritesPage"));
+ const MyListsPage = lazy(() => import("@/pages/MyListsPage"));
+ const HistoryPage = lazy(() => import("@/pages/HistoryPage"));
+-const TierListsPage = lazy(() => import("@/pages/tierlists/TierListsPage"));
+-const TierListPage = lazy(() => import("@/pages/tierlists/TierListPage"));
+-const TierListEditorPage = lazy(() => import("@/pages/tierlists/TierListEditorPage"));
+ const ProfilePage = lazy(() => import("@/pages/ProfilePage"));
+-const AchievementsPage = lazy(() => import("@/pages/AchievementsPage"));
+-const PublicProfilePage = lazy(() => import("@/pages/PublicProfilePage"));
+-const LeaderboardPage = lazy(() => import("@/pages/LeaderboardPage"));
+-const CommunautePage = lazy(() => import("@/pages/CommunautePage"));
+ const SettingsPage = lazy(() => import("@/pages/SettingsPage"));
+-const FAQPage = lazy(() => import("@/pages/FAQPage"));
+-const EquipePage = lazy(() => import("@/pages/EquipePage"));
+-const UptimePage = lazy(() => import("@/pages/UptimePage"));
+-const ReportsPage = lazy(() => import("@/pages/ReportsPage"));
+ const DownloadsPage = lazy(() => import("@/pages/DownloadsPage"));
+-const PartyHomePage = lazy(() => import("@/pages/party/PartyHomePage"));
+-const PartyRoomPage = lazy(() => import("@/pages/party/PartyRoomPage"));
+ // Outil de dev, absent du build de production.
+-const ProfileArtPreviewPage = import.meta.env.DEV
+-  ? lazy(() => import("@/pages/ProfileArtPreviewPage"))
+-  : null;
++
+ 
+ // Les composants propres au desktop n'alourdissent pas le mobile.
+-const DiscordPresence = lazy(() => import("@/components/DiscordPresence"));
+-const WhatsNew = lazy(() => import("@/components/WhatsNew"));
+-const RustIntro = lazy(() => import("@/components/RustIntro"));
+-const DiscoverHub = lazy(() => import("@/components/DiscoverHub"));
+-const AnnouncementNotifier = lazy(() => import("@/components/AnnouncementNotifier"));
+-const AnnouncementsPanel = lazy(() => import("@/components/announcements/AnnouncementsPanel"));
+ 
+ // Hors ligne, les autres routes renvoient vers les téléchargements.
+ const OFFLINE_ALLOWED_PREFIXES = [
+@@ -127,7 +101,6 @@ export default function App() {
+ 
+   useClientHeartbeat();
+ 
+-  const versionGate = useVersionGate();
+ 
+   useEffect(() => {
+     init();
+@@ -242,18 +215,6 @@ export default function App() {
+     );
+   }
+ 
+-  // Avant le ban : un banni sur une version morte doit d'abord mettre à jour.
+-  if (versionGate.status === "blocked") {
+-    return (
+-      <UpdateRequiredScreen
+-        latest={versionGate.latest}
+-        message={versionGate.message}
+-        downloadUrl={versionGate.downloadUrl}
+-        sha256={versionGate.sha256}
+-      />
+-    );
+-  }
+-
+   if (banned) {
+     return <BanScreen kind={banKind} reason={banReason} until={banUntil} />;
+   }
+@@ -267,186 +228,39 @@ export default function App() {
+   }
+ 
+   return (
+-    <UpdatePolicyProvider value={versionGate}>
+-      <WatchPartyProvider>
+-      <Suspense fallback={null}>
+-        <RustIntro />
+-        <WhatsNew />
+-      </Suspense>
+-      {!platform.isMobile && (
+-        <Suspense fallback={null}>
+-          <DiscordPresence />
+-          <AnnouncementNotifier />
+-          <AnnouncementsPanel />
+-          <DiscoverHub />
+-        </Suspense>
+-      )}
++    <>
++
+       <OfflineBanner />
+       {/* Hors des routes : `signOut()` démonte la route courante, la modale doit y survivre. */}
+       {signOutModalOpen && <SignOutModal onClose={hideSignOutModal} />}
+-      <ReviewPrompt />
+-      <Suspense fallback={null}>
+-        <DiscordReauthModal />
+-      </Suspense>
++
+       <Suspense fallback={<RouteFallback />}>
+       <Routes>
+-      <Route path="/login" element={<LoginPage />} />
+-      {/* Sans session, pour tester une collection avant qu'elle existe côté serveur. */}
+-      {ProfileArtPreviewPage && (
+-        <Route path="/profile/atelier" element={<ProfileArtPreviewPage />} />
+-      )}
+-      <Route
+-        path="/watch/:slug"
+-        element={
+-          <ProtectedRoute>
+-            <WatchPage />
+-          </ProtectedRoute>
+-        }
+-      />
+-      <Route
+-        path="/scan/:slug"
+-        element={
+-          <ProtectedRoute>
+-            <ScanReaderPage />
+-          </ProtectedRoute>
+-        }
+-      />
+-      <Route
+-        path="/party/:code"
+-        element={
+-          <ProtectedRoute requireAccount feature="party">
+-            <PartyRoomPage />
+-          </ProtectedRoute>
+-        }
+-      />
+-      <Route
+-        element={
+-          <ProtectedRoute>
+-            {platform.isMobile ? <MobileLayout /> : <AppLayout />}
+-          </ProtectedRoute>
+-        }
+-      >
+-        <Route path="/" element={<HomePage />} />
+-        <Route path="/mangas" element={<MangaHomePage />} />
+-        <Route path="/anime/:slug" element={<AnimePage />} />
+-        <Route path="/genre/:genre" element={<GenrePage />} />
+-        <Route path="/staff/:id" element={<CreditPage key="staff" kind="staff" />} />
+-        <Route path="/studio/:id" element={<CreditPage key="studio" kind="studio" />} />
+-        <Route path="/search" element={platform.isMobile ? <MobileSearchPage /> : <SearchPage />} />
+-        <Route path="/planning" element={<PlanningPage />} />
+-        <Route path="/prochainement" element={<UpcomingPage />} />
+-        <Route path="/recherche" element={<SearchHubPage />} />
+-        <Route path="/conseiller" element={<Navigate to="/recherche" replace />} />
+-        <Route path="/leaderboard" element={<LeaderboardPage />} />
+-        <Route path="/tierlists" element={<TierListsPage />} />
+-        <Route
+-          path="/tierlists/new"
+-          element={
+-            <ProtectedRoute requireAccount feature="tierlists">
+-              <TierListEditorPage />
+-            </ProtectedRoute>
+-          }
+-        />
+-        <Route
+-          path="/tierlists/:id/edit"
+-          element={
+-            <ProtectedRoute requireAccount feature="tierlists">
+-              <TierListEditorPage />
+-            </ProtectedRoute>
+-          }
+-        />
+-        <Route path="/tierlists/:id" element={<TierListPage />} />
+-        <Route path="/nouveautes" element={<MobileChangelogPage />} />
+-        {/* Un invité voit l'écran GuestGate. */}
+-        <Route
+-          path="/downloads"
+-          element={
+-            <ProtectedRoute requireAccount feature="downloads">
+-              <DownloadsPage />
+-            </ProtectedRoute>
+-          }
+-        />
+-        <Route
+-          path="/party"
+-          element={
+-            <ProtectedRoute requireAccount feature="party">
+-              <PartyHomePage />
+-            </ProtectedRoute>
+-          }
+-        />
+-        <Route
+-          path="/favorites"
+-          element={
+-            <ProtectedRoute requireAccount feature="favorites">
+-              <FavoritesPage />
+-            </ProtectedRoute>
+-          }
+-        />
+-        <Route
+-          path="/my-lists"
+-          element={
+-            <ProtectedRoute requireAccount feature="lists">
+-              <MyListsPage />
+-            </ProtectedRoute>
+-          }
+-        />
+-        <Route
+-          path="/history"
+-          element={
+-            <ProtectedRoute requireAccount feature="history">
+-              <HistoryPage />
+-            </ProtectedRoute>
+-          }
+-        />
+-        <Route
+-          path="/profile"
+-          element={
+-            <ProtectedRoute requireAccount feature="profile">
+-              <ProfilePage />
+-            </ProtectedRoute>
+-          }
+-        />
+-        <Route
+-          path="/profile/achievements"
+-          element={
+-            <ProtectedRoute requireAccount feature="profile">
+-              <AchievementsPage />
+-            </ProtectedRoute>
+-          }
+-        />
+-        <Route path="/u/:handle" element={<PublicProfilePage />} />
+-        <Route
+-          path="/communaute"
+-          element={
+-            <ProtectedRoute requireAccount feature="friends">
+-              <CommunautePage />
+-            </ProtectedRoute>
+-          }
+-        />
+-        <Route
+-          path="/settings"
+-          element={
+-            <ProtectedRoute requireAccount feature="settings">
+-              <SettingsPage />
+-            </ProtectedRoute>
+-          }
+-        />
+-        <Route
+-          path="/reports/:reportId?"
+-          element={
+-            <ProtectedRoute requireAccount feature="reports">
+-              <ReportsPage />
+-            </ProtectedRoute>
+-          }
+-        />
+-        <Route path="/faq" element={<FAQPage />} />
+-        <Route path="/equipe" element={<EquipePage />} />
+-        <Route path="/uptime" element={<UptimePage />} />
+-      </Route>
+-      <Route path="*" element={<Navigate to="/" replace />} />
++        <Route path="/login" element={<LoginPage />} />
++        <Route path="/watch/:slug" element={<ProtectedRoute><WatchPage /></ProtectedRoute>} />
++        <Route path="/scan/:slug" element={<ProtectedRoute><ScanReaderPage /></ProtectedRoute>} />
++        <Route element={<ProtectedRoute>{platform.isMobile ? <MobileLayout /> : <AppLayout />}</ProtectedRoute>}>
++          <Route path="/" element={<HomePage />} />
++          <Route path="/mangas" element={<MangaHomePage />} />
++          <Route path="/anime/:slug" element={<AnimePage />} />
++          <Route path="/genre/:genre" element={<GenrePage />} />
++          <Route path="/staff/:id" element={<CreditPage key="staff" kind="staff" />} />
++          <Route path="/studio/:id" element={<CreditPage key="studio" kind="studio" />} />
++          <Route path="/search" element={platform.isMobile ? <MobileSearchPage /> : <SearchPage />} />
++          <Route path="/recherche" element={<SearchHubPage />} />
++          <Route path="/planning" element={<PlanningPage />} />
++          <Route path="/prochainement" element={<UpcomingPage />} />
++          <Route path="/downloads" element={<ProtectedRoute requireAccount feature="downloads"><DownloadsPage /></ProtectedRoute>} />
++          <Route path="/favorites" element={<ProtectedRoute requireAccount feature="favorites"><FavoritesPage /></ProtectedRoute>} />
++          <Route path="/my-lists" element={<ProtectedRoute requireAccount feature="lists"><MyListsPage /></ProtectedRoute>} />
++          <Route path="/history" element={<ProtectedRoute requireAccount feature="history"><HistoryPage /></ProtectedRoute>} />
++          <Route path="/profile" element={<ProtectedRoute requireAccount feature="profile"><ProfilePage /></ProtectedRoute>} />
++          <Route path="/settings" element={<ProtectedRoute requireAccount feature="settings"><SettingsPage /></ProtectedRoute>} />
++        </Route>
++        <Route path="*" element={<Navigate to="/" replace />} />
+       </Routes>
+       </Suspense>
+-      </WatchPartyProvider>
+-    </UpdatePolicyProvider>
++
++    </>
+   );
+ }
+diff --git a/src/api/accountProfiles.js b/src/api/accountProfiles.js
+index d1c1792..a760b7e 100644
+--- a/src/api/accountProfiles.js
++++ b/src/api/accountProfiles.js
+@@ -126,7 +126,7 @@ export function profileErrorMessage(error) {
+     code_invalid: "Code incorrect. Vérifie l'e-mail reçu.",
+     code_expired: "Ce code a expiré ou a été trop essayé. Demande-en un nouveau.",
+     rate_limited: "Un code vient d'être envoyé. Patiente une minute (5 envois par heure au maximum).",
+-    no_email: "Ton compte n'a pas d'adresse e-mail. Ajoute-en une dans Nartya Hub › Compte pour recevoir le code.",
++    no_email: "Ton compte n'a pas d'adresse e-mail. Ajoute une adresse e-mail à ton compte pour recevoir le code.",
+     mail_failed: "L'e-mail n'a pas pu être envoyé. Réessaie dans un instant.",
+   };
+   return messages[code] || "Une erreur est survenue. Réessaie dans un instant.";
+diff --git a/src/components/BanScreen.jsx b/src/components/BanScreen.jsx
+index f8e26e2..3f5d97c 100644
+--- a/src/components/BanScreen.jsx
++++ b/src/components/BanScreen.jsx
+@@ -1,6 +1,6 @@
+ import { useEffect, useState } from "react";
+ import { useAuthStore } from "@/stores/useAuthStore";
+-import { authOwnedByHub, openHub } from "@/lib/hubAuth";
++
+ import BlockScreen from "@/components/BlockScreen";
+ 
+ /** « dans 3 jours », « dans 5 h », « bientôt » */
+@@ -47,17 +47,7 @@ export default function BanScreen({ kind, reason, until }) {
+           : "Ton accès à Nartya a été suspendu."
+       }
+       actions={
+-        // Il faut une sortie pour changer de compte : sur le bureau, elle mène au hub.
+-        session &&
+-        (authOwnedByHub() ? (
+-          <button onClick={() => openHub(true)} className="btn-ghost">
+-            Gérer ma session dans le Hub
+-          </button>
+-        ) : (
+-          <button onClick={signOut} className="btn-ghost">
+-            Se déconnecter
+-          </button>
+-        ))
++        session && <button onClick={signOut} className="btn-ghost">Se déconnecter</button>
+       }
+       footnote="Tu penses qu'il s'agit d'une erreur ? Contacte un administrateur sur le Discord."
+     >
+diff --git a/src/components/DiscoverHub.jsx b/src/components/DiscoverHub.jsx
+deleted file mode 100644
+index 2dc4d1b..0000000
+--- a/src/components/DiscoverHub.jsx
++++ /dev/null
+@@ -1,148 +0,0 @@
+-import { useEffect, useState } from "react";
+-import * as Dialog from "@radix-ui/react-dialog";
+-import { X, Rocket, LayoutGrid, KeyRound, RefreshCw, Download } from "lucide-react";
+-import { useAuthStore } from "@/stores/useAuthStore";
+-import { HUB_DOWNLOAD_URL } from "@/lib/hubAuth";
+-import { platform } from "@/platform";
+-
+-/**
+- * Le hub porte les mises à jour : la modale revient à chaque lancement tant qu'il n'est pas
+- * détecté, et rien n'est affiché si l'app est lancée par lui. Invisible hors coque desktop.
+- */
+-
+-const BENEFITS = [
+-  {
+-    Icon: KeyRound,
+-    title: "Une seule connexion",
+-    text: "Ton compte Nartya te connecte automatiquement à toutes les apps.",
+-  },
+-  {
+-    Icon: LayoutGrid,
+-    title: "Toutes les apps au même endroit",
+-    text: "Anime, films et les prochaines apps Nartya, installés et lancés depuis le hub.",
+-  },
+-  {
+-    Icon: RefreshCw,
+-    title: "Mises à jour gérées",
+-    text: "Le hub garde tes apps à jour — installe-le pour continuer à recevoir les nouveautés.",
+-  },
+-];
+-
+-function openDownload() {
+-  platform.openExternal(HUB_DOWNLOAD_URL);
+-}
+-
+-export default function DiscoverHub() {
+-  const hub = platform.hub;
+-  // Seulement une fois connecté, comme « Quoi de neuf ».
+-  const session = useAuthStore((s) => s.session);
+-
+-  const [phase, setPhase] = useState("checking");
+-  // Pas par-dessus « Quoi de neuf » : on attend son signal de fin.
+-  const [whatsNewDone, setWhatsNewDone] = useState(false);
+-
+-  useEffect(() => {
+-    const done = () => setWhatsNewDone(true);
+-    window.addEventListener("nartya:whatsnew-done", done);
+-    const t = setTimeout(done, 2500);
+-    return () => {
+-      window.removeEventListener("nartya:whatsnew-done", done);
+-      clearTimeout(t);
+-    };
+-  }, []);
+-
+-  useEffect(() => {
+-    if (!hub || !session) return;
+-    let cancelled = false;
+-
+-    (async () => {
+-      const [managed, info] = await Promise.all([
+-        hub.isManaged?.().catch(() => false),
+-        hub.getInfo?.().catch(() => null),
+-      ]);
+-      if (cancelled) return;
+-      if (managed || info) {
+-        setPhase("hidden");
+-        return;
+-      }
+-      setPhase("modal");
+-    })();
+-
+-    return () => {
+-      cancelled = true;
+-    };
+-  }, [hub, session]);
+-
+-  // Le hub peut être installé pendant que l'app tourne.
+-  useEffect(() => {
+-    if (!hub || phase === "hidden" || phase === "checking") return;
+-    const recheck = async () => {
+-      const info = await hub.getInfo?.().catch(() => null);
+-      if (info) setPhase("hidden");
+-    };
+-    window.addEventListener("focus", recheck);
+-    return () => window.removeEventListener("focus", recheck);
+-  }, [hub, phase]);
+-
+-  // Pour la session en cours seulement.
+-  const closeModal = () => setPhase("hidden");
+-
+-  if (!hub || phase === "checking" || phase === "hidden") return null;
+-  if (!whatsNewDone) return null;
+-
+-  return (
+-    <Dialog.Root open onOpenChange={(next) => !next && closeModal()}>
+-      <Dialog.Portal>
+-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm animate-in fade-in-0" />
+-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 flex max-h-[85vh] w-[92vw] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-card ring-1 ring-white/10 animate-in fade-in-0 zoom-in-95">
+-          <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
+-            <div className="flex items-start gap-3">
+-              <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-md bg-primary/15 text-primary">
+-                <Rocket size={18} />
+-              </span>
+-              <div>
+-                <Dialog.Title className="font-display text-xl font-bold tracking-tight">
+-                  Découvre Nartya Hub
+-                </Dialog.Title>
+-                <Dialog.Description className="mt-1 text-xs text-muted">
+-                  Le launcher qui réunit toutes les apps Nartya
+-                </Dialog.Description>
+-              </div>
+-            </div>
+-            <Dialog.Close className="shrink-0 rounded-md p-1 text-muted transition-colors hover:bg-white/[0.06] hover:text-text">
+-              <X size={18} />
+-            </Dialog.Close>
+-          </header>
+-
+-          <div className="overflow-y-auto px-6 py-5">
+-            <p className="text-sm leading-relaxed text-muted">
+-              Nartya Hub installe, lance et met à jour toutes tes apps Nartya depuis un seul
+-              endroit. Il reconnaît l'app que tu utilises déjà — aucune réinstallation.
+-            </p>
+-            <ul className="mt-5 space-y-4">
+-              {BENEFITS.map(({ Icon, title, text }) => (
+-                <li key={title} className="flex gap-3">
+-                  <Icon size={18} className="mt-0.5 shrink-0 text-primary" />
+-                  <div>
+-                    <h3 className="font-display text-sm font-bold tracking-tight">{title}</h3>
+-                    <p className="mt-0.5 text-sm leading-relaxed text-muted">{text}</p>
+-                  </div>
+-                </li>
+-              ))}
+-            </ul>
+-          </div>
+-
+-          <footer className="flex items-center justify-end gap-3 border-t border-border px-6 py-4">
+-            <Dialog.Close className="rounded-md px-3 py-2 text-sm text-muted transition-colors hover:text-text">
+-              Plus tard
+-            </Dialog.Close>
+-            <button onClick={openDownload} className="btn-shu flex items-center gap-2">
+-              <Download size={15} />
+-              Installer le hub
+-            </button>
+-          </footer>
+-        </Dialog.Content>
+-      </Dialog.Portal>
+-    </Dialog.Root>
+-  );
+-}
 diff --git a/src/components/RustIntro.jsx b/src/components/RustIntro.jsx
 index 3898822..d63f06d 100644
 --- a/src/components/RustIntro.jsx
@@ -436,6 +1242,301 @@ index 3898822..d63f06d 100644
 -  );
 +  return null;
  }
+diff --git a/src/components/SignOutModal.jsx b/src/components/SignOutModal.jsx
+index 995d14f..be9f4b5 100644
+--- a/src/components/SignOutModal.jsx
++++ b/src/components/SignOutModal.jsx
+@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
+ import { createPortal } from "react-dom";
+ import { LogOut, X, Loader2, AlertTriangle } from "lucide-react";
+ import { useAuthStore } from "@/stores/useAuthStore";
+-import { authOwnedByHub, openHub, quitApp } from "@/lib/hubAuth";
++
+ 
+ /**
+  * Sur le bureau, la session est partagée avec le hub : on ouvre le hub puis on ferme l'app.
+@@ -12,7 +12,7 @@ export default function SignOutModal({ onClose }) {
+   const signOut = useAuthStore((s) => s.signOut);
+   const [busy, setBusy] = useState(false);
+   const [error, setError] = useState(null);
+-  const isDesktop = authOwnedByHub();
++
+ 
+   useEffect(() => {
+     const onKey = (e) => e.key === "Escape" && !busy && onClose();
+@@ -29,27 +29,7 @@ export default function SignOutModal({ onClose }) {
+       // Un échec réseau ne bloque pas la suite.
+     }
+ 
+-    if (!isDesktop) {
+-      onClose();
+-      return;
+-    }
+-
+-    const res = await openHub(true);
+-
+-    // `"website"` = hub introuvable.
+-    const hubOpened = res?.success && res.method !== "website";
+-    if (!hubOpened) {
+-      setBusy(false);
+-      setError(
+-        res?.stale
+-          ? "L'app doit être redémarrée pour appliquer la mise à jour de la déconnexion. Tu es déconnecté : ferme et rouvre Nartya."
+-          : "Nartya Hub est introuvable sur cet appareil. Tu es déconnecté : lance le Hub manuellement pour te reconnecter."
+-      );
+-      return;
+-    }
+-
+-    // Laisse le fichier de session être écrit et le hub démarrer.
+-    setTimeout(() => quitApp(), 600);
++    onClose();
+   };
+ 
+   return createPortal(
+@@ -77,23 +57,9 @@ export default function SignOutModal({ onClose }) {
+ 
+         <div className="px-6 pb-2">
+           <p className="text-sm leading-relaxed text-text/90">
+-            {isDesktop ? (
+-              <>
+-                Ta session est partagée avec <strong className="font-semibold">Nartya Hub</strong>.
+-                En te déconnectant, <strong className="font-semibold">Nartya se fermera</strong> et
+-                le Hub s'ouvrira sur sa page de connexion.
+-              </>
+-            ) : (
+-              <>Tu vas être déconnecté de ton compte Nartya.</>
+-            )}
++            Tu vas être déconnecté de ton compte.
+           </p>
+ 
+-          {isDesktop && (
+-            <p className="mt-3 text-xs leading-relaxed text-muted">
+-              Tes téléchargements et tes réglages restent sur cet appareil.
+-            </p>
+-          )}
+-
+           {error && (
+             <div className="mt-4 flex items-start gap-2 rounded-md border border-primary/30 bg-primary/[0.07] px-3 py-2.5 text-xs leading-relaxed text-text/90">
+               <AlertTriangle size={14} className="mt-px shrink-0 text-primary" />
+@@ -123,7 +89,7 @@ export default function SignOutModal({ onClose }) {
+             ) : (
+               <>
+                 <LogOut size={15} />
+-                {isDesktop ? "Se déconnecter et fermer" : "Se déconnecter"}
++                Se déconnecter
+               </>
+             )}
+           </button>
+diff --git a/src/components/UpdateRequiredScreen.jsx b/src/components/UpdateRequiredScreen.jsx
+deleted file mode 100644
+index 902d3cb..0000000
+--- a/src/components/UpdateRequiredScreen.jsx
++++ /dev/null
+@@ -1,70 +0,0 @@
+-import { useState } from "react";
+-import { Loader2 } from "lucide-react";
+-import { openHub } from "@/lib/hubAuth";
+-import { installAppUpdate } from "@/lib/installAppUpdate";
+-import { platform } from "@/platform";
+-import BlockScreen from "@/components/BlockScreen";
+-
+-/**
+- * L'installation est sous le plancher fixé par l'API. Le bouton mène au Hub, sinon à la page
+- * de téléchargement.
+- */
+-export default function UpdateRequiredScreen({ latest, message, downloadUrl, sha256 }) {
+-  const [busy, setBusy] = useState(false);
+-  const isAndroid = platform.name === "capacitor-android";
+-  // Sur iPhone, c'est l'app de sideload qui applique la mise à jour.
+-  const isIos = platform.name === "capacitor-ios";
+-
+-  const handleUpdate = async () => {
+-    setBusy(true);
+-    try {
+-      if (isAndroid || isIos) {
+-        await installAppUpdate({ downloadUrl, sha256 });
+-        return;
+-      }
+-      const info = await platform.hub?.getInfo?.().catch(() => null);
+-      const res = await openHub(!!info);
+-      if (!res?.success && downloadUrl) {
+-        platform.openExternal(downloadUrl);
+-      }
+-    } finally {
+-      setBusy(false);
+-    }
+-  };
+-
+-  return (
+-    <BlockScreen
+-      eyebrow="Mise à jour requise"
+-      title="Cette version n'est plus supportée"
+-      description={
+-        message || "Une mise à jour est nécessaire pour continuer à utiliser Nartya."
+-      }
+-      actions={
+-        <button onClick={handleUpdate} disabled={busy} className="btn-shu">
+-          {busy ? (
+-            <>
+-              <Loader2 size={16} className="animate-spin" />
+-              {isIos ? "Ouverture…" : "Ouverture du Hub…"}
+-            </>
+-          ) : (
+-            isAndroid ? "Télécharger la mise à jour" : isIos ? "Voir la mise à jour" : "Mettre à jour"
+-          )}
+-        </button>
+-      }
+-      footnote={
+-        <>
+-          {latest && (
+-            <>
+-              Dernière version : <span className="text-text/80">{latest}</span>.{" "}
+-            </>
+-          )}
+-          {isAndroid
+-            ? "Le téléchargement s'ouvre dans ton navigateur. Android te demandera ensuite de confirmer l'installation de l'APK."
+-            : isIos
+-              ? "Ouvre SideStore et installe la nouvelle version depuis l'onglet Mises à jour."
+-              : "La mise à jour s'installe depuis Nartya Hub. S'il n'est pas encore installé, le bouton t'amène à la page de téléchargement."}
+-        </>
+-      }
+-    />
+-  );
+-}
+diff --git a/src/components/auth/HubSignInCard.jsx b/src/components/auth/HubSignInCard.jsx
+deleted file mode 100644
+index 5ecc6fa..0000000
+--- a/src/components/auth/HubSignInCard.jsx
++++ /dev/null
+@@ -1,128 +0,0 @@
+-import { useEffect, useRef, useState } from "react";
+-import { NartyaLockup } from "@/components/brand/NartyaMark";
+-import { Loader2, KeyRound, ExternalLink, Download, CheckCircle2 } from "lucide-react";
+-import { openHub, getHubInfo } from "@/lib/hubAuth";
+-import { useAuthStore } from "@/stores/useAuthStore";
+-
+-/**
+- * La session partagée arrive en deux temps (miroir localStorage, puis fichier commun) : sans
+- * ce délai, on ouvrirait le hub pour des utilisateurs déjà connectés.
+- */
+-const AUTO_OPEN_DELAY_MS = 1200;
+-
+-/**
+- * C'est le Hub qui authentifie ; la session partagée connecte ensuite l'app. Pas de mode
+- * visiteur ici, il s'ouvre depuis le hub.
+- */
+-export default function HubSignInCard({ onOpenTerms }) {
+-  // `undefined` = détection en cours, `null` = hub absent, objet = hub présent.
+-  const [hubInfo, setHubInfo] = useState(undefined);
+-  // "idle" → "opening" → "opened" | "failed"
+-  const [autoOpen, setAutoOpen] = useState("idle");
+-  const attempted = useRef(false);
+-  const session = useAuthStore((s) => s.session);
+-
+-  useEffect(() => {
+-    let alive = true;
+-    getHubInfo().then((info) => alive && setHubInfo(info));
+-    return () => {
+-      alive = false;
+-    };
+-  }, []);
+-
+-  const hubPresent = !!hubInfo;
+-
+-  /** Une seule fois, si le hub est présent et qu'aucune session n'existe, même anonyme. */
+-  useEffect(() => {
+-    if (!hubPresent || session || attempted.current) return;
+-    const timer = setTimeout(async () => {
+-      attempted.current = true;
+-      setAutoOpen("opening");
+-      const res = await openHub(true);
+-      // Un repli sur le site signifie que le hub est introuvable.
+-      setAutoOpen(res?.success && res.method !== "website" ? "opened" : "failed");
+-    }, AUTO_OPEN_DELAY_MS);
+-    // Session arrivée entre-temps : rien ne s'ouvre.
+-    return () => clearTimeout(timer);
+-  }, [hubPresent, session]);
+-
+-  return (
+-    <div className="rounded-lg bg-surface/70 p-7 shadow-card ring-1 ring-white/10 backdrop-blur-2xl">
+-      <div className="mb-6 text-center">
+-        <NartyaLockup className="mb-5" />
+-        <p className="text-sm leading-relaxed text-muted">
+-          Ta connexion Nartya se fait maintenant depuis le Hub. Connecte-toi là-bas, et toutes
+-          tes apps suivent.
+-        </p>
+-      </div>
+-
+-      <div className="mb-5 flex items-start gap-3 rounded-md bg-surface-2/60 p-3.5 ring-1 ring-border">
+-        <KeyRound size={16} className="mt-0.5 shrink-0 text-primary" />
+-        <p className="text-xs leading-relaxed text-muted">
+-          {!hubPresent
+-            ? "Le Hub gère ta connexion et les mises à jour de tes apps Nartya. Installe-le une fois, et c'est réglé."
+-            : autoOpen === "opened"
+-              ? "Le Hub vient de s'ouvrir : connecte-toi là-bas et cette fenêtre se débloquera toute seule, sans avoir à la relancer."
+-              : autoOpen === "failed"
+-                ? "Le Hub n'a pas pu être ouvert automatiquement. Lance-le depuis ton menu Démarrer, ou réessaie ci-dessous."
+-                : "Ouvre le Hub et connecte-toi : cette fenêtre se débloquera toute seule, sans avoir à la relancer."}
+-        </p>
+-      </div>
+-
+-      {hubInfo === undefined ? (
+-        <div className="flex w-full items-center justify-center gap-2 rounded-md bg-surface-2/70 px-4 py-3 text-sm font-medium text-muted">
+-          <Loader2 size={16} className="animate-spin" />
+-          Recherche du Hub…
+-        </div>
+-      ) : autoOpen === "opening" ? (
+-        <div className="flex w-full items-center justify-center gap-2 rounded-md bg-surface-2/70 px-4 py-3 text-sm font-medium text-muted">
+-          <Loader2 size={16} className="animate-spin" />
+-          Ouverture du Hub…
+-        </div>
+-      ) : (
+-        <button
+-          onClick={async () => {
+-            if (!hubPresent) return openHub(false);
+-            setAutoOpen("opening");
+-            const res = await openHub(true);
+-            setAutoOpen(res?.success && res.method !== "website" ? "opened" : "failed");
+-          }}
+-          className={`flex w-full items-center justify-center gap-2 rounded-md px-4 py-3 text-sm font-semibold transition-opacity duration-200 hover:opacity-90 ${
+-            autoOpen === "opened"
+-              ? "bg-surface-2 text-text ring-1 ring-border"
+-              : "bg-primary text-white"
+-          }`}
+-        >
+-          {!hubPresent ? (
+-            <Download size={16} />
+-          ) : autoOpen === "opened" ? (
+-            <CheckCircle2 size={16} className="text-primary" />
+-          ) : (
+-            <ExternalLink size={16} />
+-          )}
+-          {!hubPresent
+-            ? "Installer Nartya Hub"
+-            : autoOpen === "opened"
+-              ? "Rouvrir le Hub"
+-              : "Ouvrir Nartya Hub"}
+-        </button>
+-      )}
+-
+-      <p className="mt-3 text-center text-xs leading-relaxed text-muted">
+-        Pas de compte ? Le Hub propose aussi le mode visiteur.
+-      </p>
+-
+-      <p className="mt-5 text-center text-xs leading-relaxed text-muted/70">
+-        En continuant, tu acceptes nos{" "}
+-        <button
+-          type="button"
+-          onClick={onOpenTerms}
+-          className="font-medium text-muted underline decoration-dotted underline-offset-2 transition-colors hover:text-primary"
+-        >
+-          conditions d'utilisation
+-        </button>
+-        .
+-      </p>
+-    </div>
+-  );
+-}
 diff --git a/src/components/brand/NartyaMark.jsx b/src/components/brand/NartyaMark.jsx
 index aa7366f..86b83a0 100644
 --- a/src/components/brand/NartyaMark.jsx
@@ -509,48 +1610,730 @@ index aa7366f..86b83a0 100644
      </div>
    );
 diff --git a/src/components/layout/Sidebar.jsx b/src/components/layout/Sidebar.jsx
-index 7690962..5bf108f 100644
+index 7690962..aceb97a 100644
 --- a/src/components/layout/Sidebar.jsx
 +++ b/src/components/layout/Sidebar.jsx
-@@ -8,8 +8,7 @@ import { usePlanningStore } from "@/stores/usePlanningStore";
- import { useFriendsStore } from "@/stores/useFriendsStore";
- import { useFollowedReleases } from "@/hooks/useFollowedReleases";
- import { countNewReleases } from "@/utils/planning";
+@@ -1,470 +1,47 @@
+-import { useState, useEffect, useMemo } from "react";
+-import { NavLink, useLocation } from "react-router-dom";
+-import { Heart, User, LogIn, LogOut, ArrowLeftRight, Clapperboard, Download, Settings, ListChecks, HelpCircle, CalendarDays, Bug, Trophy, Compass, Sparkles, ChevronDown, UserPlus, BookOpen, Search, Library, MessagesSquare, Activity, Users, History, LayoutList } from "lucide-react";
+-import BugReportModal from "@/components/BugReportModal";
++import { NavLink } from "react-router-dom";
++import { BookOpen, CalendarDays, Clapperboard, Download, Heart, History, ListChecks, LogIn, LogOut, Search, Settings, Sparkles, User } from "lucide-react";
++import { Fox } from "@/components/brand/NartyaMark";
+ import { useAuthStore } from "@/stores/useAuthStore";
+-import { useNetworkStore } from "@/stores/useNetworkStore";
+-import { usePlanningStore } from "@/stores/usePlanningStore";
+-import { useFriendsStore } from "@/stores/useFriendsStore";
+-import { useFollowedReleases } from "@/hooks/useFollowedReleases";
+-import { countNewReleases } from "@/utils/planning";
 -import { Fox, HalloweenFox } from "@/components/brand/NartyaMark";
 -import { isHalloween } from "@/lib/season";
-+import { Fox } from "@/components/brand/NartyaMark";
- import { Avatar } from "@/components/ui/Avatar";
- import { resolveAvatar } from "@/api/profile";
- import RoleBadge from "@/components/profile/RoleBadge";
-@@ -224,13 +223,9 @@ export default function Sidebar() {
-         }}
-       >
-         <div className="app-drag flex h-[84px] shrink-0 items-center gap-3 px-[14px]">
+-import { Avatar } from "@/components/ui/Avatar";
+-import { resolveAvatar } from "@/api/profile";
+-import RoleBadge from "@/components/profile/RoleBadge";
+-import SupporterBadge from "@/components/profile/SupporterBadge";
+-import NotificationBell from "@/components/announcements/NotificationBell";
+-import { useAnnouncementsStore } from "@/stores/useAnnouncementsStore";
+-import { guestBlockToast } from "@/lib/guest";
+ import { useSignOutModalStore } from "@/stores/useSignOutModalStore";
+-import { useProfilesStore } from "@/stores/useProfilesStore";
+-import { profileAvatarSrc } from "@/components/profiles/ProfileAvatar";
+-import { DISCORD_INVITE } from "@/config/instance";
+-import DiscordIcon from "@/components/icons/DiscordIcon";
+ 
+-const TRANS = "250ms cubic-bezier(0.4,0,0.2,1)";
+-
+-// Pour ouvrir le bon groupe. Le préfixe le plus long l'emporte.
+-const GROUP_ROUTES = {
+-  parcourir: ["/", "/mangas", "/recherche", "/planning", "/prochainement", "/party", "/tierlists", "/leaderboard"],
+-  bibliotheque: ["/favorites", "/my-lists", "/history", "/downloads"],
+-  profil: ["/profile", "/communaute"],
+-  studio: ["/reports", "/uptime", "/faq"],
+-};
+-
+-function groupForPath(pathname) {
+-  let best = "parcourir";
+-  let bestLen = -1;
+-  for (const [id, routes] of Object.entries(GROUP_ROUTES)) {
+-    for (const r of routes) {
+-      const match = r === "/" ? pathname === "/" : pathname === r || pathname.startsWith(r + "/");
+-      if (match && r.length > bestLen) {
+-        best = id;
+-        bestLen = r.length;
+-      }
+-    }
+-  }
+-  return best;
+-}
+-
+-/** Une seule catégorie ouverte à la fois. `badge` s'affiche quand le groupe est fermé. */
+-function Group({ icon: Icon, label, expanded, open, onToggle, badge = 0, children }) {
+-  return (
+-    <div className="shrink-0">
+-      <button
+-        onClick={onToggle}
+-        title={!expanded ? label : undefined}
+-        aria-expanded={open}
+-        className="group flex w-full items-center gap-3 rounded-md px-[15px] py-2 text-sm font-medium text-muted transition-colors hover:bg-white/[0.04] hover:text-text"
+-      >
+-        <span className="relative shrink-0">
+-          <Icon size={18} strokeWidth={2} />
+-          {badge > 0 && (!open || !expanded) && (
+-            <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-primary ring-2 ring-bg" />
+-          )}
+-        </span>
+-        <span
+-          className="flex-1 truncate whitespace-nowrap text-left text-[0.6rem] uppercase tracking-kana text-muted/70"
+-          style={{ opacity: expanded ? 1 : 0, transition: `opacity ${TRANS}` }}
+-        >
+-          {label}
+-        </span>
+-        <ChevronDown
+-          size={14}
+-          className="shrink-0"
+-          style={{
+-            opacity: expanded ? 1 : 0,
+-            transform: open ? "rotate(0deg)" : "rotate(-90deg)",
+-            transition: `opacity ${TRANS}, transform ${TRANS}`,
+-          }}
+-        />
+-      </button>
+-      {/* Grille 0fr ↔ 1fr : anime la hauteur sans mesurer le contenu. */}
+-      <div
+-        className="grid"
+-        style={{ gridTemplateRows: open ? "1fr" : "0fr", transition: `grid-template-rows ${TRANS}` }}
+-      >
+-        <div className="overflow-hidden">
+-          <div className="relative flex flex-col gap-0.5 pt-0.5">
+-            {/* Masqué quand le rail est replié. */}
+-            <span
+-              aria-hidden
+-              className="pointer-events-none absolute bottom-1.5 left-[23px] top-1 w-px rounded-full bg-border/70"
+-              style={{ opacity: expanded ? 1 : 0, transition: `opacity ${TRANS}` }}
+-            />
+-            {children}
+-          </div>
+-        </div>
+-      </div>
+-    </div>
+-  );
+-}
+-
+-/** `nested` = enfant d'une catégorie. */
+-function Item({ to, icon: Icon, label, expanded, badge = 0, nested = false, end = true }) {
+-  const iconSize = nested ? 16 : 18;
+-  // Aligné sur les catégories rail replié (15 px), glissé à droite (34 px) une fois ouvert.
+-  const nestedStyle = nested
+-    ? {
+-        paddingLeft: expanded ? "34px" : "15px",
+-        transition: `padding-left ${TRANS}, background-color ${TRANS}, color ${TRANS}`,
+-      }
+-    : undefined;
+-  return (
+-    <NavLink
+-      to={to}
+-      end={end}
+-      title={!expanded ? label : undefined}
+-      style={nestedStyle}
+-      className={({ isActive }) =>
+-        `group relative flex items-center rounded-md ${
+-          nested ? "gap-2.5 py-1.5 pr-3 text-[0.8rem] font-normal" : "gap-3 px-[15px] py-2 text-sm font-medium transition-colors"
+-        } ${
+-          isActive
+-            ? "bg-primary font-bold text-primary-fg"
+-            : `hover:bg-white/[0.04] hover:text-text ${nested ? "text-muted/90" : "text-muted"}`
+-        }`
+-      }
+-    >
+-      {() => (
+-        <>
+-          <span className="relative shrink-0">
+-            <Icon size={iconSize} strokeWidth={2} />
+-            {badge > 0 && !expanded && (
+-              <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-primary ring-2 ring-bg" />
+-            )}
+-          </span>
+-          <span
+-            className="flex-1 whitespace-nowrap"
+-            style={{ opacity: expanded ? 1 : 0, transition: `opacity ${TRANS}` }}
+-          >
+-            {label}
+-          </span>
+-          {badge > 0 && expanded && (
+-            <span
+-              className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[0.65rem] font-bold text-primary-fg ring-2 ring-bg"
+-              style={{ opacity: expanded ? 1 : 0, transition: `opacity ${TRANS}` }}
+-            >
+-              {badge > 9 ? "9+" : badge}
+-            </span>
+-          )}
+-        </>
+-      )}
+-    </NavLink>
+-  );
+-}
++const browse = [
++  ["/", Clapperboard, "Animes"], ["/mangas", BookOpen, "Mangas"],
++  ["/recherche", Search, "Recherche"], ["/planning", CalendarDays, "Calendrier"],
++  ["/prochainement", Sparkles, "Prochainement"],
++];
++const library = [
++  ["/favorites", Heart, "Favoris"], ["/my-lists", ListChecks, "Mes listes"],
++  ["/history", History, "Historique"], ["/downloads", Download, "Téléchargements"],
++];
+ 
+ export default function Sidebar() {
+-  const [expanded, setExpanded] = useState(false);
+-  const [bugOpen, setBugOpen] = useState(false);
+   const session = useAuthStore((s) => s.session);
+-  const user = useAuthStore((s) => s.user);
+   const showSignOut = useSignOutModalStore((s) => s.show);
+-  const activeProfile = useProfilesStore((s) => s.active);
+-  const switchProfile = useProfilesStore((s) => s.switchProfile);
+-  const refreshAvatar = useAuthStore((s) => s.refreshAvatarFromDiscord);
+-  const online = useNetworkStore((s) => s.online);
+-
+-  // `unreadCount` est une fonction et ne re-rendrait pas.
+-  const announcements = useAnnouncementsStore((s) => s.items);
+-  const unreadAnnouncements = announcements.reduce((n, a) => n + (a.isRead ? 0 : 1), 0);
+-
+-  // Invité : les onglets restent visibles, le blocage se fait au clic.
+-  const isGuest = !!session?.user?.is_anonymous;
+-
+-  // Le planning est chargé par ReleaseNotifier.
+-  const lastSeenAt = usePlanningStore((s) => s.lastSeenAt);
+-  const followedReleases = useFollowedReleases();
+-  const newReleases = countNewReleases(followedReleases, lastSeenAt);
+-
+-  const pendingRequests = useFriendsStore((s) => s.pendingCount);
+-  const refreshFriendCount = useFriendsStore((s) => s.refreshCount);
+-  // L'ID de compte, pas `session`, qui change à chaque rotation de jeton.
+-  const sessionUserId = session?.user?.id ?? null;
+-  useEffect(() => {
+-    if (!sessionUserId || isGuest || !online) return;
+-    refreshFriendCount();
+-    const onFocus = () => refreshFriendCount();
+-    window.addEventListener("focus", onFocus);
+-    const id = setInterval(refreshFriendCount, 5 * 60 * 1000);
+-    return () => {
+-      window.removeEventListener("focus", onFocus);
+-      clearInterval(id);
+-    };
+-  }, [sessionUserId, isGuest, online, refreshFriendCount]);
+-
+-  // La catégorie de la page active est ouverte, et suivie à chaque navigation.
+-  const { pathname } = useLocation();
+-  const activeGroup = useMemo(() => groupForPath(pathname), [pathname]);
+-  const [openGroup, setOpenGroup] = useState(activeGroup);
+-  useEffect(() => setOpenGroup(activeGroup), [activeGroup]);
+-  const toggleGroup = (id) => setOpenGroup((cur) => (cur === id ? null : id));
+-
+-  const fade = { opacity: expanded ? 1 : 0, transition: `opacity ${TRANS}` };
+-  // Montée mais invisible pendant l'animation de largeur du footer.
+-  const notificationFade = {
+-    opacity: expanded ? 1 : 0,
+-    pointerEvents: expanded ? "auto" : "none",
+-    transition: expanded ? "opacity 100ms ease 180ms" : "opacity 70ms ease",
+-  };
+-
++  const item = ([to, Icon, label]) => (
++    <NavLink key={to} to={to} end title={label}
++      className={({ isActive }) => `flex items-center gap-3 rounded-md px-3 py-2 text-sm ${isActive ? "bg-primary text-primary-fg" : "text-muted hover:bg-white/5 hover:text-text"}`}>
++      <Icon size={19} className="shrink-0" />
++      <span className="hidden lg:inline">{label}</span>
++    </NavLink>
++  );
+   return (
+-    // Toujours en w-16 dans le flux : aucun reflow quand la sidebar s'ouvre par-dessus.
+-    <div className="relative z-30 hidden w-16 shrink-0 md:block">
+-      <aside
+-        onMouseEnter={() => setExpanded(true)}
+-        onMouseLeave={() => setExpanded(false)}
+-        className="absolute inset-y-0 left-0 flex flex-col overflow-hidden border-r border-border/60 bg-bg"
+-        style={{
+-          width: expanded ? "240px" : "64px",
+-          transition: `width ${TRANS}`,
+-          contain: "layout paint",
+-          boxShadow: expanded ? "4px 0 20px rgba(0,0,0,0.25)" : "none",
+-        }}
+-      >
+-        <div className="app-drag flex h-[84px] shrink-0 items-center gap-3 px-[14px]">
 -          {isHalloween() ? (
 -            <HalloweenFox className="-mx-0.5 h-10 w-10 shrink-0 text-primary" />
 -          ) : (
 -            <Fox className="h-9 w-9 shrink-0 text-primary" />
 -          )}
-+          <Fox className="h-9 w-9 shrink-0" />
-           <div className="min-w-0 leading-none" style={fade}>
+-          <div className="min-w-0 leading-none" style={fade}>
 -            <p className="whitespace-nowrap text-[0.62rem] font-bold uppercase tracking-[0.42em] text-primary">Nartya</p>
-+            <p className="whitespace-nowrap text-[0.62rem] font-bold uppercase tracking-[0.42em] text-primary">z4</p>
-             <p className="t-impact mt-1.5 whitespace-nowrap text-xl">Anime</p>
+-            <p className="t-impact mt-1.5 whitespace-nowrap text-xl">Anime</p>
+-          </div>
+-        </div>
+-
+-        <nav className="app-no-drag flex flex-1 flex-col gap-0.5 px-2">
+-            {/* Hors ligne : seuls les téléchargements et le profil restent accessibles. */}
+-            {online && (
+-              <Group
+-                icon={Compass}
+-                label="Parcourir"
+-                expanded={expanded}
+-                open={openGroup === "parcourir"}
+-                onToggle={() => toggleGroup("parcourir")}
+-                badge={session ? newReleases : 0}
+-              >
+-                <Item to="/" icon={Clapperboard} label="Animes" expanded={expanded} nested />
+-                <Item to="/mangas" icon={BookOpen} label="Mangas" expanded={expanded} nested />
+-                <Item to="/recherche" icon={Search} label="Recherche" expanded={expanded} nested />
+-                <Item
+-                  to="/planning"
+-                  icon={CalendarDays}
+-                  label="Calendrier"
+-                  expanded={expanded}
+-                  badge={session ? newReleases : 0}
+-                  nested
+-                />
+-                <Item to="/prochainement" icon={Sparkles} label="Prochainement" expanded={expanded} nested />
+-                {session && (
+-                  <Item to="/party" icon={Clapperboard} label="Watch Party" expanded={expanded} nested />
+-                )}
+-                <Item to="/tierlists" icon={LayoutList} label="Tier lists" expanded={expanded} nested />
+-                <Item to="/leaderboard" icon={Trophy} label="Classement" expanded={expanded} nested />
+-              </Group>
+-            )}
+-
+-              {session && (
+-                <Group
+-                  icon={Library}
+-                  label="Bibliothèque"
+-                  expanded={expanded}
+-                  open={openGroup === "bibliotheque"}
+-                  onToggle={() => toggleGroup("bibliotheque")}
+-                >
+-                  {online && (
+-                    <Item to="/favorites" icon={Heart} label="Favoris" expanded={expanded} nested />
+-                  )}
+-                  {online && (
+-                    <Item to="/my-lists" icon={ListChecks} label="Mes listes" expanded={expanded} nested />
+-                  )}
+-                  {online && (
+-                    <Item to="/history" icon={History} label="Historique" expanded={expanded} nested />
+-                  )}
+-                  <Item to="/downloads" icon={Download} label="Téléchargements" expanded={expanded} nested />
+-                </Group>
+-              )}
+-
+-              {session && (
+-                <Group
+-                  icon={User}
+-                  label="Profil"
+-                  expanded={expanded}
+-                  open={openGroup === "profil"}
+-                  onToggle={() => toggleGroup("profil")}
+-                  badge={pendingRequests}
+-                >
+-                  <Item to="/profile" icon={User} label="Profil" expanded={expanded} nested />
+-                  <Item to="/profile/achievements" icon={Trophy} label="Succès" expanded={expanded} nested />
+-                  {online && (
+-                    <Item
+-                      to="/communaute"
+-                      icon={UserPlus}
+-                      label="Amis"
+-                      expanded={expanded}
+-                      badge={pendingRequests}
+-                      nested
+-                    />
+-                  )}
+-                </Group>
+-              )}
+-
+-          {online && session && (
+-            <Group
+-              icon={Sparkles}
+-              label="Studio"
+-              expanded={expanded}
+-              open={openGroup === "studio"}
+-              onToggle={() => toggleGroup("studio")}
+-            >
+-              <Item to="/reports" icon={MessagesSquare} label="Signalements" expanded={expanded} nested end={false} />
+-              <Item to="/uptime" icon={Activity} label="Uptime" expanded={expanded} nested />
+-              <Item to="/equipe" icon={Users} label="Équipe" expanded={expanded} nested />
+-              <Item to="/faq" icon={HelpCircle} label="Aide & FAQ" expanded={expanded} nested />
+-            </Group>
+-          )}
+-        </nav>
+-
+-        {session && (
+-          <NavLink
+-            to="/settings"
+-            title={!expanded ? "Paramètres" : undefined}
+-            className={({ isActive }) =>
+-              `app-no-drag relative mx-2 flex items-center gap-3 rounded-md px-[15px] py-2 text-sm font-medium transition-colors ${
+-                isActive ? "bg-primary font-bold text-primary-fg" : "text-muted hover:bg-white/[0.04] hover:text-text"
+-              }`
+-            }
+-          >
+-            {() => (
+-              <>
+-                <Settings size={18} className="shrink-0" />
+-                <span
+-                  className="whitespace-nowrap"
+-                  style={{ opacity: expanded ? 1 : 0, transition: `opacity ${TRANS}` }}
+-                >
+-                  Paramètres
+-                </span>
+-              </>
+-            )}
+-          </NavLink>
+-        )}
+-
+-        {/* Visible pour l'invité ; l'envoi exige un compte. */}
+-        {session && online && (
+-          <button
+-            onClick={() => (isGuest ? guestBlockToast() : setBugOpen(true))}
+-            title={!expanded ? "Signaler un bug" : undefined}
+-            className="app-no-drag mx-2 flex items-center gap-3 rounded-md px-[15px] py-2 text-sm font-medium text-muted transition-colors hover:bg-white/[0.04] hover:text-primary"
+-          >
+-            <Bug size={18} className="shrink-0" />
+-            <span
+-              className="whitespace-nowrap"
+-              style={{ opacity: expanded ? 1 : 0, transition: `opacity ${TRANS}` }}
+-            >
+-              Signaler un bug
+-            </span>
+-          </button>
+-        )}
+-
+-        <a
+-          href={DISCORD_INVITE}
+-          target="_blank"
+-          rel="noreferrer"
+-          title={!expanded ? "Rejoindre le Discord" : undefined}
+-          className="app-no-drag mx-2 mb-2 flex items-center gap-3 rounded-md px-[15px] py-2 text-sm font-medium text-muted transition-colors hover:bg-white/[0.04] hover:text-text"
+-        >
+-          <DiscordIcon className="h-[18px] w-[18px] shrink-0 text-[#5865F2]" />
+-          <span
+-            className="whitespace-nowrap"
+-            style={{ opacity: expanded ? 1 : 0, transition: `opacity ${TRANS}` }}
+-          >
+-            Discord
+-          </span>
+-        </a>
+-
+-        <div className="app-no-drag border-t border-border/60 p-3">
+-          {isGuest ? (
+-            // `/settings` étant fermé à l'invité, c'est son seul moyen de quitter le mode visiteur.
+-            <div className="flex items-center gap-3 px-1 py-1.5">
+-              <NavLink
+-                to="/login"
+-                title={!expanded ? "Créer un compte" : undefined}
+-                className="flex min-w-0 flex-1 items-center gap-3 rounded-md transition-colors hover:opacity-90"
+-              >
+-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary ring-1 ring-primary/30">
+-                  <User size={16} />
+-                </span>
+-                <div className="min-w-0 flex-1 leading-none" style={fade}>
+-                  <p className="whitespace-nowrap text-sm font-semibold">Mode visiteur</p>
+-                  <p className="mt-1 whitespace-nowrap text-[0.62rem] text-muted">Créer un compte</p>
+-                </div>
+-              </NavLink>
+-              <button
+-                onClick={showSignOut}
+-                title="Se déconnecter"
+-                className="shrink-0 text-muted hover:text-primary"
+-                style={{ ...fade, pointerEvents: expanded ? "auto" : "none" }}
+-              >
+-                <LogOut size={18} />
+-              </button>
+-            </div>
+-          ) : session ? (
+-            <div className="flex items-center gap-3 px-1 py-1.5">
+-              <NavLink
+-                to="/profile"
+-                title={!expanded ? "Mon profil" : undefined}
+-                className="flex min-w-0 flex-1 items-center gap-3 rounded-md transition-colors hover:opacity-90"
+-              >
+-                {/* Rail replié : la cloche ne tient pas à côté de l'avatar. */}
+-                <span className="relative shrink-0">
+-                  <Avatar
+-                    src={activeProfile ? profileAvatarSrc(activeProfile, user) : resolveAvatar(user)}
+-                    name={activeProfile?.name ?? user?.username}
+-                    onError={!activeProfile || (activeProfile.is_main && !activeProfile.avatar_url) ? refreshAvatar : undefined}
+-                    className="h-8 w-8 max-w-none shrink-0 rounded-full"
+-                    textClassName="text-xs"
+-                  />
+-                  {unreadAnnouncements > 0 && !expanded && (
+-                    <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-bg" />
+-                  )}
+-                </span>
+-                <div className="min-w-0 flex-1 leading-none" style={fade}>
+-                  <p className="whitespace-nowrap text-sm font-semibold">{activeProfile?.name ?? (user?.username || "—")}</p>
+-                  <div className="mt-1 flex flex-wrap items-center gap-1">
+-                    <RoleBadge role={user?.role} showMember />
+-                    <SupporterBadge profile={user} />
+-                  </div>
+-                </div>
+-              </NavLink>
+-              {/* Révélée quand l'élargissement du rail est presque terminé. */}
+-              {activeProfile && (
+-                <button
+-                  onClick={switchProfile}
+-                  title="Changer de profil"
+-                  className="ml-auto shrink-0 text-muted transition-colors hover:text-primary"
+-                  style={notificationFade}
+-                >
+-                  <ArrowLeftRight size={17} />
+-                </button>
+-              )}
+-              <NotificationBell className={activeProfile ? "" : "ml-auto"} style={notificationFade} />
+-            </div>
+-          ) : (
+-            <NavLink
+-              to="/login"
+-              title={!expanded ? "Se connecter" : undefined}
+-              className="flex items-center gap-3 rounded-md bg-surface px-[11px] py-2.5 text-sm font-medium text-text transition-colors hover:bg-surface-2"
+-            >
+-              <LogIn size={17} className="shrink-0" />
+-              <span className="whitespace-nowrap" style={fade}>Se connecter</span>
+-            </NavLink>
+-          )}
+-        </div>
+-      </aside>
+-
+-      {bugOpen && <BugReportModal onClose={() => setBugOpen(false)} />}
+-    </div>
++    <aside className="app-no-drag hidden h-full w-16 shrink-0 flex-col gap-1 overflow-y-auto border-r border-border/60 bg-bg p-2 lg:w-52 md:flex">
++      <div className="app-drag mb-3 flex h-16 shrink-0 items-center gap-3 px-2">
++        <Fox className="h-9 w-9 shrink-0" />
++        <span className="t-impact hidden text-xl lg:inline">z4 Anime</span>
++      </div>
++      {browse.map(item)}
++      {session && <>
++        <div className="my-2 border-t border-border/60" />
++        {library.map(item)}
++        <div className="my-2 border-t border-border/60" />
++        {item(["/profile", User, "Profil"])}
++        {item(["/settings", Settings, "Paramètres"])}
++        <button onClick={showSignOut} title="Se déconnecter" className="flex items-center gap-3 px-3 py-2 text-sm text-muted hover:text-text">
++          <LogOut size={19} /><span className="hidden lg:inline">Se déconnecter</span>
++        </button>
++      </>}
++      {!session && item(["/login", LogIn, "Connexion"])}
++    </aside>
+   );
+ }
+diff --git a/src/components/player/Anime4kWarningModal.jsx b/src/components/player/Anime4kWarningModal.jsx
+index c249e52..3600642 100644
+--- a/src/components/player/Anime4kWarningModal.jsx
++++ b/src/components/player/Anime4kWarningModal.jsx
+@@ -72,7 +72,7 @@ export default function Anime4kWarningModal({ mode, sourceWidth, sourceHeight, o
+   const portalTarget = document.fullscreenElement || document.webkitFullscreenElement || document.body;
+   const meta = STATUS_META[report.status] || STATUS_META.caution;
+   const StatusIcon = meta.Icon;
+-  const outputHeight = sourceHeight ? Math.min(sourceHeight * 2, 2160) : 0;
++  const outputHeight = sourceHeight && sourceWidth ? Math.round(sourceHeight * Math.min(3840 / sourceWidth, 2160 / sourceHeight)) : 0;
+   const unavailable = report.status === "unsupported";
+ 
+   return createPortal(
+@@ -104,13 +104,13 @@ export default function Anime4kWarningModal({ mode, sourceWidth, sourceHeight, o
+               </p>
+             </div>
+             <h2 className="mt-3 font-display text-2xl font-bold tracking-tight">Anime4K</h2>
+-            <p className="mt-1 text-sm text-muted">Amélioration visuelle en temps réel</p>
++            <p className="mt-1 text-sm text-muted">Sortie 4K · jusqu’à 60 Hz</p>
            </div>
+         </header>
+ 
+         <div className="overflow-y-auto px-6 pb-5">
+           <p className="text-sm leading-relaxed text-text/90">
+-            Anime4K affine les contours et améliore la netteté de votre épisode en temps réel.
++            Anime4K applique une mise à l’échelle, une accentuation des contours, de la saturation et du contraste. La sortie vise 60 Hz ; les images source sont répétées sans interpolation.
+             En contrepartie, le traitement peut provoquer des saccades sur une carte graphique
+             trop modeste.
+           </p>
+@@ -131,7 +131,7 @@ export default function Anime4kWarningModal({ mode, sourceWidth, sourceHeight, o
+               <Cpu size={16} />
+             </span>
+             <div>
+-              <p className="text-xs font-semibold text-text">Minimum conseillé par Nartya</p>
++              <p className="text-xs font-semibold text-text">Configuration conseillée</p>
+               <p className="mt-0.5 text-xs text-muted">
+                 GTX 1060, RX 580 ou Apple M1 — avec 8 Go de RAM
+               </p>
+@@ -140,7 +140,7 @@ export default function Anime4kWarningModal({ mode, sourceWidth, sourceHeight, o
+ 
+           <p className="mt-4 text-[0.7rem] leading-relaxed text-muted/70">
+             Mode {mode.toUpperCase().split("").join("+")}
+-            {sourceHeight && outputHeight ? ` · ${sourceHeight}p vers ${outputHeight}p` : " · résolution doublée"}.
++            {sourceHeight && outputHeight ? ` · ${sourceHeight}p vers ${outputHeight}p` : " · sortie jusqu’à 4K"}.
+             La détection reste une estimation locale et aucune information matérielle n'est envoyée.
+           </p>
          </div>
+diff --git a/src/components/settings/PlaybackSection.jsx b/src/components/settings/PlaybackSection.jsx
+index 8d70d09..19a1834 100644
+--- a/src/components/settings/PlaybackSection.jsx
++++ b/src/components/settings/PlaybackSection.jsx
+@@ -93,7 +93,7 @@ export default function PlaybackSection({ number }) {
+         icon={Radio}
+         label="Source prioritaire"
+         description="Hébergeur essayé en premier lors de la lecture."
+-        details="Si cette source échoue, Nartya essaie automatiquement les autres hébergeurs disponibles."
++        details="Si cette source échoue, Le lecteur essaie automatiquement les autres hébergeurs disponibles."
+       >
+         <Select
+           title="Source prioritaire"
+@@ -129,7 +129,7 @@ export default function PlaybackSection({ number }) {
+         icon={MonitorPlay}
+         label="Qualité de lecture"
+         description="Qualité maximale utilisée pendant le streaming."
+-        details="En mode automatique, Nartya adapte la qualité au débit. Une limite plus basse peut réduire les coupures et soulager les machines modestes."
++        details="En mode automatique, le lecteur adapte la qualité au débit. Une limite plus basse peut réduire les coupures et soulager les machines modestes."
+       >
+         <Select
+           title="Qualité de lecture"
+@@ -146,7 +146,7 @@ export default function PlaybackSection({ number }) {
+           icon={Sparkles}
+           label="Qualité source Anime4K"
+           description="Qualité vidéo utilisée comme source pour l'upscale Anime4K."
+-          details="Anime4K verrouille cette qualité pendant la lecture. Si elle n'est pas disponible, Nartya choisit la meilleure variante inférieure."
++          details="Anime4K verrouille cette qualité pendant la lecture. Si elle n'est pas disponible, le lecteur choisit la meilleure variante inférieure."
+         >
+           <Select
+             title="Qualité source Anime4K"
 diff --git a/src/lib/hubAuth.js b/src/lib/hubAuth.js
-index d8f72fb..92a9c1b 100644
+index d8f72fb..3360380 100644
 --- a/src/lib/hubAuth.js
 +++ b/src/lib/hubAuth.js
-@@ -5,7 +5,7 @@ import { SITE_URL } from "@/config/instance";
- 
- export const HUB_DOWNLOAD_URL = `${SITE_URL}/`;
- 
+@@ -1,38 +1,2 @@
+-/** Sur le bureau, la session appartient au Hub : l'app ne fait que refléter la session partagée. */
+-
+-import { platform } from "@/platform";
+-import { SITE_URL } from "@/config/instance";
+-
+-export const HUB_DOWNLOAD_URL = `${SITE_URL}/`;
+-
 -export const authOwnedByHub = () => platform.isDesktop;
+-
+-/** `method === "website"` : hub introuvable, à traiter comme un échec par qui comptait sur lui. */
+-export async function openHub(hubPresent = true) {
+-  if (!hubPresent) {
+-    platform.openExternal(HUB_DOWNLOAD_URL);
+-    return { success: true, method: "website" };
+-  }
+-  const api = platform.hub;
+-  if (!api?.open) {
+-    // Preload d'une version antérieure encore en mémoire.
+-    return { success: false, method: null, stale: true };
+-  }
+-  try {
+-    return (await api.open()) || { success: false, method: null };
+-  } catch {
+-    return { success: false, method: null };
+-  }
+-}
+-
+-export function quitApp() {
+-  platform.quit();
+-}
+-
+-export async function getHubInfo() {
+-  try {
+-    return (await platform.hub?.getInfo?.()) ?? null;
+-  } catch {
+-    return null;
+-  }
+-}
++// z4 Anime gère sa propre session.
 +export const authOwnedByHub = () => false;
+diff --git a/src/lib/supabase.js b/src/lib/supabase.js
+index bf6caef..2303d04 100644
+--- a/src/lib/supabase.js
++++ b/src/lib/supabase.js
+@@ -1,5 +1,4 @@
+ import { createClient } from "@supabase/supabase-js";
+-import { authOwnedByHub } from "./hubAuth";
+ import { platform } from "@/platform";
+ import { SITE_URL } from "@/config/instance";
+ import { profileAwareFetch } from "./profileSession";
+@@ -52,7 +51,7 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+   auth: {
+     flowType: "pkce",
+     persistSession: true,
+-    autoRefreshToken: !authOwnedByHub(),
++    autoRefreshToken: true,
+     detectSessionInUrl: false,
+     storageKey: "nartya-auth",
+     storage: sharedStorage,
+diff --git a/src/pages/FAQPage.jsx b/src/pages/FAQPage.jsx
+index 7d63e39..d98a5b1 100644
+--- a/src/pages/FAQPage.jsx
++++ b/src/pages/FAQPage.jsx
+@@ -28,16 +28,16 @@ const CAT_COMPTE = {
+       a: "Deux possibilités : une adresse e-mail avec un mot de passe, ou ton compte Discord. Les deux donnent accès exactement aux mêmes fonctionnalités.\nAvec l'e-mail, un lien de confirmation t'est envoyé à l'inscription : clique dessus, puis connecte-toi. Pense à regarder dans tes spams si tu ne le vois pas.",
+     },
+     {
+-      q: "Sur ordinateur, l'app me renvoie vers le Hub pour me connecter. Pourquoi ?",
+-      a: "Sur Windows, macOS et Linux, la connexion se fait depuis le Nartya Hub : tu te connectes une fois dans le Hub, et toutes tes apps Nartya suivent. Te déconnecter depuis l'app te déconnecte aussi du Hub.\nSi le Hub n'est pas installé, l'app te propose de le télécharger. Sur Android et iPhone, la connexion se fait directement dans l'app.",
++      q: "Comment me connecter ?",
++      a: "Connecte-toi directement depuis l’écran de connexion de z4 Anime.",
+     },
+     {
+       q: "Je peux utiliser Nartya sans compte ?",
+-      a: "Oui, avec le mode visiteur (« Continuer en visiteur » sur l'écran de connexion, ou depuis le Hub sur ordinateur) : tu peux parcourir le catalogue et regarder des épisodes.\nEn revanche, rien n'est enregistré : pas de favoris, de listes, de progression ni de succès. Les téléchargements, la Watch Party, le profil, les amis et les signalements demandent aussi un compte.",
++      a: "Oui, avec le mode visiteur (« Continuer en visiteur » sur l’écran de connexion) : tu peux parcourir le catalogue et regarder des épisodes.\nEn revanche, rien n'est enregistré : pas de favoris, de listes, de progression ni de succès. Les téléchargements, la Watch Party, le profil, les amis et les signalements demandent aussi un compte.",
+     },
+     {
+       q: "J'ai un compte e-mail. Je peux aussi me connecter avec Discord ?",
+-      a: "Oui. Sur Android et iPhone, va dans Paramètres → Compte → Comptes liés et lie ton Discord ; sur ordinateur, ça se fait depuis le Hub. Tu gardes le même compte et toute ta progression, et tu peux ensuite te connecter avec l'un ou l'autre.\nUne fois Discord lié, tu peux aussi importer ton avatar et ta bannière Discord sur ton profil Nartya.",
++      a: "Oui. Dans Paramètres → Compte → Comptes liés, lie ton Discord. Tu gardes le même compte et toute ta progression, et tu peux ensuite te connecter avec l'un ou l'autre.\nUne fois Discord lié, tu peux aussi importer ton avatar et ta bannière Discord sur ton profil Nartya.",
+     },
+     {
+       q: "Est-ce que Nartya voit mon mot de passe Discord ?",
+@@ -202,11 +202,11 @@ const CAT_CONFIDENTIALITE = {
+     },
+     {
+       q: "Comment se passent les mises à jour ?",
+-      a: "Sur ordinateur, c'est le Nartya Hub qui met tes apps à jour. Sur Android, l'app te prévient quand une nouvelle version est disponible et t'aide à l'installer. Sur iPhone, la nouvelle version s'installe depuis SideStore.\nAprès chaque mise à jour, le récap « Quoi de neuf » te présente les nouveautés.",
++      a: "Sur ordinateur, consulte les versions publiées de z4 Anime. Sur Android, l'app te prévient quand une nouvelle version est disponible et t'aide à l'installer. Sur iPhone, la nouvelle version s'installe depuis SideStore.\nAprès chaque mise à jour, le récap « Quoi de neuf » te présente les nouveautés.",
+     },
+     {
+       q: "Nartya est-il gratuit ? Y a-t-il de la publicité ?",
+-      a: "Oui, Nartya est entièrement gratuit. Les offres Premium (Supporter, Ultimate) apportent des avantages de personnalisation et de confort, mais aucun épisode ni aucune fonction de visionnage n'est réservé aux abonnés. Elles se gèrent depuis le Hub.\nLes éventuelles publicités que tu croises pendant une vidéo viennent des lecteurs tiers, pas de Nartya.",
++      a: "Oui, Nartya est entièrement gratuit. Les offres Premium (Supporter, Ultimate) apportent des avantages de personnalisation et de confort, mais aucun épisode ni aucune fonction de visionnage n'est réservé aux abonnés.\nLes éventuelles publicités que tu croises pendant une vidéo viennent des lecteurs tiers, pas de Nartya.",
+     },
+   ],
+ };
+diff --git a/src/pages/LoginPage.jsx b/src/pages/LoginPage.jsx
+index 6ef7dbb..0f87c35 100644
+--- a/src/pages/LoginPage.jsx
++++ b/src/pages/LoginPage.jsx
+@@ -5,9 +5,7 @@ import { Loader2, Mail, Lock, Eye, EyeOff } from "lucide-react";
+ import { useAuthStore } from "@/stores/useAuthStore";
+ import { getRow } from "@/api/anilist";
+ import TermsDialog from "@/components/legal/TermsDialog";
+-import HubSignInCard from "@/components/auth/HubSignInCard";
+ import { translateAuthError } from "@/lib/authErrors";
+-import { authOwnedByHub } from "@/lib/hubAuth";
  
- /** `method === "website"` : hub introuvable, à traiter comme un échec par qui comptait sur lui. */
- export async function openHub(hubPresent = true) {
+ /** Contenu dupliqué et translaté de -50 % pour boucler. */
+ function MarqueeRow({ covers, reverse, duration }) {
+@@ -142,9 +140,6 @@ export default function LoginPage() {
+       {/* Défilable : le clavier mobile ne coupe pas la carte. */}
+       <div className="absolute inset-0 z-10 flex items-center justify-center overflow-y-auto px-6 py-8">
+         <div className="w-full max-w-sm animate-slide-up">
+-        {authOwnedByHub() ? (
+-          <HubSignInCard onOpenTerms={() => setTermsOpen(true)} />
+-        ) : (
+         <div className="rounded-lg bg-surface/70 p-7 shadow-card ring-1 ring-white/10 backdrop-blur-2xl">
+           <div className="mb-6 text-center">
+             <NartyaLockup className="mb-5" />
+@@ -261,7 +256,6 @@ export default function LoginPage() {
+             .
+           </p>
+         </div>
+-        )}
+         </div>
+       </div>
+ 
 diff --git a/src/pages/SearchHubPage.jsx b/src/pages/SearchHubPage.jsx
 index 4e2b114..508cd5a 100644
 --- a/src/pages/SearchHubPage.jsx
@@ -565,7 +2348,7 @@ index 4e2b114..508cd5a 100644
            {committedSearch && (
              <p className="mb-7 text-center text-xs text-muted">
 diff --git a/src/pages/SettingsPage.jsx b/src/pages/SettingsPage.jsx
-index bede534..76b1bed 100644
+index bede534..e2759d6 100644
 --- a/src/pages/SettingsPage.jsx
 +++ b/src/pages/SettingsPage.jsx
 @@ -114,7 +114,7 @@ export default function SettingsPage() {
@@ -577,3 +2360,250 @@ index bede534..76b1bed 100644
                </span>
                <span className="h-px w-14 bg-primary/40" />
              </div>
+@@ -193,7 +193,7 @@ export default function SettingsPage() {
+           number={sectionNumber("notifications")}
+           eyebrow="Alertes"
+           title="Notifications"
+-          description="Choisis les événements pour lesquels Nartya peut te prévenir."
++          description="Choisis les événements pour lesquels z4 Anime peut te prévenir."
+         >
+           <SettingRow
+             icon={BellRing}
+diff --git a/src/platform/capacitor.js b/src/platform/capacitor.js
+index 366b63b..7e030d1 100644
+--- a/src/platform/capacitor.js
++++ b/src/platform/capacitor.js
+@@ -597,7 +597,6 @@ export const capacitorPlatform = definePlatform({
+       }
+     : null,
+   cast: null,
+-  hub: null,
+   discord: {
+     connect: async () => {},
+     setPresence: async () => {},
+diff --git a/src/platform/capacitorLazy.js b/src/platform/capacitorLazy.js
+index bb4970d..95adfe0 100644
+--- a/src/platform/capacitorLazy.js
++++ b/src/platform/capacitorLazy.js
+@@ -95,7 +95,6 @@ export const capacitorLazyPlatform = definePlatform({
+         }
+       : null,
+   cast: null,
+-  hub: null,
+   discord: {
+     connect: async () => {},
+     setPresence: async () => {},
+diff --git a/src/platform/contract.js b/src/platform/contract.js
+index 349b9e7..073452c 100644
+--- a/src/platform/contract.js
++++ b/src/platform/contract.js
+@@ -22,7 +22,6 @@ export const PLATFORM_SHAPE = {
+   session: "value",
+   cast: "value",
+   party: "value",
+-  hub: "value",
+   discord: "value",
+   openExternal: "fn",
+   openAuth: "fn",
+@@ -70,7 +69,6 @@ const webDefaults = {
+   session: null,
+   cast: null,
+   party: null,
+-  hub: null,
+   discord: null,
+   openExternal: (url) => window.open(url, "_blank", "noopener,noreferrer"),
+   async openAuth(url) {
+diff --git a/src/platform/tauri.js b/src/platform/tauri.js
+index 5a56a9f..499a648 100644
+--- a/src/platform/tauri.js
++++ b/src/platform/tauri.js
+@@ -92,12 +92,7 @@ export const tauriPlatform = definePlatform({
+     onState: (cb) => (typeof cb === "function" ? listen(`party:state:${windowLabel()}`, cb) : noop),
+     onEffect: (cb) => (typeof cb === "function" ? listen(`party:effect:${windowLabel()}`, cb) : noop),
+   },
+-  hub: {
+-    // { version, lastSeen }, ou null sans hub.
+-    getInfo: () => invoke("hub_get_info"),
+-    isManaged: () => invoke("hub_is_managed"),
+-    open: () => invoke("hub_open"),
+-  },
++
+   discord: {
+     connect: (clientId) => invoke("discord_connect", { clientId: String(clientId) }),
+     setPresence: (params) => invoke("discord_set_presence", { params }),
+diff --git a/src/stores/useAuthStore.js b/src/stores/useAuthStore.js
+index 3899677..a52de7d 100644
+--- a/src/stores/useAuthStore.js
++++ b/src/stores/useAuthStore.js
+@@ -194,10 +194,6 @@ export const useAuthStore = create((set, get) => ({
+ 
+     set({ user: { ...data, avatar: patch.avatar ?? data.avatar } });
+ 
+-    // Import dynamique : évite un cycle de modules au démarrage.
+-    import("@/stores/useAnnouncementsStore")
+-      .then((m) => m.useAnnouncementsStore.getState().refresh())
+-      .catch(() => {});
+ 
+     if (Object.keys(patch).length) {
+       supabase
+diff --git a/src/utils/anime4k.js b/src/utils/anime4k.js
+index cf31b18..6db8c61 100644
+--- a/src/utils/anime4k.js
++++ b/src/utils/anime4k.js
+@@ -92,8 +92,8 @@ export async function assessAnime4kCapability({ mode = "a", sourceWidth = 0, sou
+     webgpu: false,
+     sourceWidth,
+     sourceHeight,
+-    outputWidth: sourceWidth ? Math.min(sourceWidth * 2, 3840) : 0,
+-    outputHeight: sourceHeight ? Math.min(sourceHeight * 2, 2160) : 0,
++    outputWidth: sourceWidth && sourceHeight ? Math.round(sourceWidth * Math.min(3840 / sourceWidth, 2160 / sourceHeight)) : 0,
++    outputHeight: sourceWidth && sourceHeight ? Math.round(sourceHeight * Math.min(3840 / sourceWidth, 2160 / sourceHeight)) : 0,
+   };
+ 
+   if (system.hardwareAccelerationDisabled) {
+@@ -217,6 +217,24 @@ fn frag_main(@location(0) uv : vec2f) -> @location(0) vec4f {
+ }
+ `;
+ 
++// Traitement final indépendant de la chaîne Anime4K. Les sous-titres restent au-dessus du canvas.
++const POST_WGSL = BLIT_WGSL.replace(
++  "return textureSampleBaseClampToEdge(tex, texSampler, uv);",
++  `let px = 1.0 / vec2f(textureDimensions(tex));
++  let center = textureSampleBaseClampToEdge(tex, texSampler, uv).rgb;
++  let neighbors = (
++    textureSampleBaseClampToEdge(tex, texSampler, uv + vec2f(px.x, 0.0)).rgb +
++    textureSampleBaseClampToEdge(tex, texSampler, uv - vec2f(px.x, 0.0)).rgb +
++    textureSampleBaseClampToEdge(tex, texSampler, uv + vec2f(0.0, px.y)).rgb +
++    textureSampleBaseClampToEdge(tex, texSampler, uv - vec2f(0.0, px.y)).rgb
++  ) * 0.25;
++  let sharp = center + 0.18 * (center - neighbors);
++  let luma = dot(sharp, vec3f(0.2126, 0.7152, 0.0722));
++  let saturated = mix(vec3f(luma), sharp, 1.06);
++  let contrast = (saturated - vec3f(0.5)) * 1.03 + vec3f(0.5);
++  return vec4f(clamp(contrast, vec3f(0.0), vec3f(1.0)), 1.0);`
++);
++
+ // Un seul GPUDevice : en redemander un à chaque bascule de mode fuit.
+ let devicePromise = null;
+ function getDevice() {
+@@ -253,6 +271,7 @@ export function startAnime4k(video, host, mode, onError) {
+   const preset = MODES[mode] || MODES.a;
+   let stopped = false;
+   let raf = null;
++  let displayRaf = null;
+ 
+   // z-index 12 : au-dessus de la vidéo (10) et du poster (11), sous les sous-titres (20).
+   // `object-fit: contain` reproduit le letterboxing.
+@@ -285,6 +304,7 @@ export function startAnime4k(video, host, mode, onError) {
+     if (raf != null && video.cancelVideoFrameCallback) {
+       try { video.cancelVideoFrameCallback(raf); } catch (_) {}
+     }
++    if (displayRaf != null) cancelAnimationFrame(displayRaf);
+     removeSeekHandlers?.();
+     restoreErrorHandler?.();
+     releaseGpuResources?.();
+@@ -353,10 +373,11 @@ export function startAnime4k(video, host, mode, onError) {
+     });
+     const shader = device.createShaderModule({ code: BLIT_WGSL });
+     const layout = device.createPipelineLayout({ bindGroupLayouts: [bindGroupLayout] });
++    const postShader = device.createShaderModule({ code: POST_WGSL });
+     const blitPipeline = device.createRenderPipeline({
+       layout,
+-      vertex: { module: shader, entryPoint: "vert_main" },
+-      fragment: { module: shader, entryPoint: "frag_main", targets: [{ format }] },
++      vertex: { module: postShader, entryPoint: "vert_main" },
++      fragment: { module: postShader, entryPoint: "frag_main", targets: [{ format }] },
+       primitive: { topology: "triangle-list" },
+     });
+     // Ramène la frame à la résolution de référence de la chaîne.
+@@ -459,8 +480,10 @@ export function startAnime4k(video, host, mode, onError) {
+       ];
+ 
+       const outputTexture = pipelines[pipelines.length - 1].getOutputTexture();
+-      canvas.width = outputTexture.width;
+-      canvas.height = outputTexture.height;
++      // Sortie UHD dans la limite 3840 × 2160, en conservant le format de la source.
++      const displayScale = Math.min(MAX_OUT_W / baseW, MAX_OUT_H / baseH);
++      canvas.width = Math.max(1, Math.round(baseW * displayScale));
++      canvas.height = Math.max(1, Math.round(baseH * displayScale));
+       bindGroup = device.createBindGroup({
+         layout: bindGroupLayout,
+         entries: [
+@@ -471,7 +494,8 @@ export function startAnime4k(video, host, mode, onError) {
+     };
+ 
+     // Hors de la boucle, pour repeindre une vidéo en pause après une reconstruction.
+-    const renderOnce = () => {
++    let pendingFrame = false;
++    const renderOnce = (display = true) => {
+       device.queue.copyExternalImageToTexture(
+         { source: video },
+         { texture: sourceTexture },
+@@ -495,6 +519,11 @@ export function startAnime4k(video, host, mode, onError) {
+       normalizePass.end();
+ 
+       pipelines.forEach((p) => p.pass(encoder));
++      if (!display) {
++        device.queue.submit([encoder.finish()]);
++        pendingFrame = true;
++        return;
++      }
+       const pass = encoder.beginRenderPass({
+         colorAttachments: [
+           {
+@@ -522,6 +551,33 @@ export function startAnime4k(video, host, mode, onError) {
+       return;
+     }
+ 
++    // Présente la dernière image traitée au maximum à 60 Hz. Les images entre deux
++    // frames source sont répétées ; aucune interpolation de mouvement n'est appliquée.
++    let lastDisplayAt = 0;
++    const present = (now) => {
++      if (stopped) return;
++      displayRaf = requestAnimationFrame(present);
++      if (video.seeking || !bindGroup || (!pendingFrame && (video.paused || !videoHidden)) ||
++          now - lastDisplayAt < 1000 / 60 - 0.5) return;
++      lastDisplayAt = now;
++      try {
++        const encoder = device.createCommandEncoder();
++        const pass = encoder.beginRenderPass({
++          colorAttachments: [{ view: context.getCurrentTexture().createView(),
++            clearValue: { r: 0, g: 0, b: 0, a: 1 }, loadOp: "clear", storeOp: "store" }],
++        });
++        pass.setPipeline(blitPipeline);
++        pass.setBindGroup(0, bindGroup);
++        pass.draw(6);
++        pass.end();
++        device.queue.submit([encoder.finish()]);
++        pendingFrame = false;
++        canvas.style.opacity = "1";
++        hideVideo();
++      } catch (e) { fail(e); }
++    };
++    displayRaf = requestAnimationFrame(present);
++
+     let lastFrameAt = performance.now();
+ 
+     const frame = (_now, metadata) => {
+@@ -537,7 +593,7 @@ export function startAnime4k(video, host, mode, onError) {
+           // La référence ne fait que monter : une redescente ABR est absorbée par la normalisation.
+           if (fw > baseW || fh > baseH) build(Math.max(fw, baseW), Math.max(fh, baseH));
+         }
+-        renderOnce();
++        renderOnce(false);
+       } catch (e) {
+         // SecurityError si la vidéo est « tainted » (cross-origin sans CORS) : irrécupérable.
+         fail(e);
+diff --git a/test/platform-contract.test.mjs b/test/platform-contract.test.mjs
+index d778203..9420f9e 100644
+--- a/test/platform-contract.test.mjs
++++ b/test/platform-contract.test.mjs
+@@ -29,7 +29,7 @@ test("les capacités optionnelles n'ont pas de valeur par défaut", () => {
+ });
+ 
+ test("le bureau déclare ses modules natifs, le mobile et le web non", () => {
+-  for (const key of ["downloads", "session", "cast", "party", "hub", "discord"]) {
++  for (const key of ["downloads", "session", "cast", "party", "discord"]) {
+     assert.ok(tauriPlatform[key], `tauri.${key}`);
+     assert.equal(webPlatform[key], null, `web.${key}`);
+   }
