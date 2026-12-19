@@ -1,0 +1,44 @@
+name: Projecteur Desktop Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/projecteur-desktop.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Préparer le client
+        run: node desktop/prepare.mjs
+      - name: Configurer et installer
+        working-directory: desktop/upstream
+        shell: pwsh
+        run: |
+          Copy-Item .env.example .env
+          npm ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Tests du client
+        working-directory: desktop/upstream
+        run: npm run test:unit
+      - name: Compiler l’installateur
+        working-directory: desktop/upstream
+        run: npm run tauri:bundle
+      - name: Publier l’installateur
+        uses: actions/upload-artifact@v4
+        with:
+          name: projecteur-desktop-windows
+          path: desktop/upstream/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
