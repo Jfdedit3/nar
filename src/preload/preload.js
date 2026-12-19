@@ -4,7 +4,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 // Liste blanche : le renderer ne peut appeler que ces canaux.
 const INVOKE = new Set([
-  'settings:status', 'settings:setApiKey', 'settings:clearApiKey', 'settings:setDiscordClientId',
+  'settings:status', 'settings:testCatalog', 'settings:setTmdbToken', 'settings:clearTmdbToken', 'settings:setProvider', 'settings:setApiKey', 'settings:clearApiKey', 'settings:setDiscordClientId',
   'catalog:list', 'catalog:search', 'catalog:detail', 'catalog:seasons', 'catalog:episodes',
   'library:favorites:list', 'library:favorites:toggle', 'library:history:list', 'library:history:clear',
   'library:progress:save', 'sources:forEpisode',
@@ -26,3 +26,4 @@ contextBridge.exposeInMainWorld('projecteur', {
     return () => ipcRenderer.removeListener(channel, listener);
   },
 });
+
