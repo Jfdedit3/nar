@@ -1,3 +1,16 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index f0b45e4..8859342 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -2530,7 +2530,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "nartya"
+-version = "1.41.4"
++version = "1.1.0"
+ dependencies = [
+  "axum",
+  "nartya-core",
 diff --git a/crates/nartya-core/src/hub.rs b/crates/nartya-core/src/hub.rs
 deleted file mode 100644
 index f9012ed..0000000
@@ -217,6 +230,37 @@ index 7d7e1b0..15b3537 100644
      <!-- Hôtes des visuels de fiche (bannières, affiches, logos) : connexion ouverte avant l'image. -->
      <link rel="preconnect" href="https://artworks.thetvdb.com" />
      <link rel="preconnect" href="https://s4.anilist.co" />
+diff --git a/package-lock.json b/package-lock.json
+index 8fc1fec..277e55d 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,12 +1,12 @@
+ {
+   "name": "nartya",
+-  "version": "1.41.4",
++  "version": "1.1.0",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "nartya",
+-      "version": "1.41.4",
++      "version": "1.1.0",
+       "license": "ISC",
+       "dependencies": {
+         "ffmpeg-static": "^5.2.0"
+diff --git a/package.json b/package.json
+index fd444d2..2a75e29 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "nartya",
+-  "version": "1.41.4",
++  "version": "1.1.0",
+   "description": "Application de streaming d'anime",
+   "type": "module",
+   "scripts": {
 diff --git a/public/z4-anime-mark.svg b/public/z4-anime-mark.svg
 new file mode 100644
 index 0000000..b8963a5
@@ -238,6 +282,18 @@ index 0000000..b8963a5
 +  <path d="M48 61h150v27l-83 75h85v32H48v-27l84-76H48z" fill="url(#z)"/>
 +  <path d="M57 112l28 17-28 17z" fill="#ff9850"/>
 +</svg>
+diff --git a/src-tauri/Cargo.toml b/src-tauri/Cargo.toml
+index 94318e5..d574253 100644
+--- a/src-tauri/Cargo.toml
++++ b/src-tauri/Cargo.toml
+@@ -1,6 +1,6 @@
+ [package]
+ name = "nartya"
+-version = "1.41.4"
++version = "1.1.0"
+ description = "Application de streaming d'anime"
+ authors = ["NartyaTeam"]
+ edition = "2021"
 diff --git a/src-tauri/build.rs b/src-tauri/build.rs
 index fdce4a3..ee678ca 100644
 --- a/src-tauri/build.rs
