@@ -30,15 +30,15 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: desktop/upstream
       - name: Installer cargo-ndk
         run: cargo install cargo-ndk --locked
       - name: Préparer le NDK
         run: echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
       - name: Préparer z4 Anime
         run: node desktop/prepare.mjs
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/upstream
       - name: Installer et synchroniser
         working-directory: desktop/upstream
         run: |
