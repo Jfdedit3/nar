@@ -4267,7 +4267,7 @@ index 5a56a9f..499a648 100644
      connect: (clientId) => invoke("discord_connect", { clientId: String(clientId) }),
      setPresence: (params) => invoke("discord_set_presence", { params }),
 diff --git a/src/stores/useAuthStore.js b/src/stores/useAuthStore.js
-index 3899677..f5d1fec 100644
+index 3899677..b9f82a3 100644
 --- a/src/stores/useAuthStore.js
 +++ b/src/stores/useAuthStore.js
 @@ -6,6 +6,7 @@ import { countPasswordLeaks } from "@/lib/passwordSafety";
@@ -4278,11 +4278,12 @@ index 3899677..f5d1fec 100644
  import {
    classifySession,
    shouldKeepSessionOnInitialSignedOut,
-@@ -38,6 +39,16 @@ async function readSharedSessionFile() {
+@@ -38,6 +39,17 @@ async function readSharedSessionFile() {
    return null;
  }
  
 +const SIGN_OUT_TIMEOUT_MS = 6_000;
++const SIGN_OUT_RELEASE_TIMEOUT_MS = 3_000;
 +
 +/** Retire la session du miroir localStorage et du fichier partagé, sans attendre le réseau. */
 +async function clearLocalSession() {
@@ -4295,7 +4296,7 @@ index 3899677..f5d1fec 100644
  function readableOAuthError(value) {
    if (!value) return "La liaison avec Discord a échoué.";
    const withSpaces = String(value).replace(/\+/g, " ");
-@@ -194,10 +205,6 @@ export const useAuthStore = create((set, get) => ({
+@@ -194,10 +206,6 @@ export const useAuthStore = create((set, get) => ({
  
      set({ user: { ...data, avatar: patch.avatar ?? data.avatar } });
  
@@ -4306,7 +4307,7 @@ index 3899677..f5d1fec 100644
  
      if (Object.keys(patch).length) {
        supabase
-@@ -549,13 +556,22 @@ export const useAuthStore = create((set, get) => ({
+@@ -549,13 +557,22 @@ export const useAuthStore = create((set, get) => ({
    },
  
    signOut: async () => {
@@ -4314,21 +4315,21 @@ index 3899677..f5d1fec 100644
 -    try {
 +    // Les appels réseau sont bornés : un serveur muet ne doit jamais bloquer la déconnexion.
 +    // Portée locale : le scope global révoquerait les sessions des autres appareils.
-+    const releaseSlot = withTimeout(async () => {
++    // La libération du créneau d'appareil passe avant : elle a besoin de la session encore active.
++    await withTimeout(async () => {
        const { releaseDeviceSlot } = await import("@/api/devices");
        await releaseDeviceSlot();
 -    } catch (_) {}
 -    // Scope local : le scope global par défaut révoquerait les sessions des autres appareils.
 -    await supabase.auth.signOut({ scope: "local" });
-+    }, SIGN_OUT_TIMEOUT_MS, "Libération de l'appareil").catch(() => {});
-+    const serverLogout = withTimeout(
++    }, SIGN_OUT_RELEASE_TIMEOUT_MS, "Libération de l'appareil").catch(() => {});
++    await withTimeout(
 +      () => supabase.auth.signOut({ scope: "local" }),
 +      SIGN_OUT_TIMEOUT_MS,
 +      "Déconnexion"
 +    ).catch((error) => {
 +      console.warn("[auth] déconnexion serveur ignorée :", error?.message || error);
 +    });
-+    await Promise.all([releaseSlot, serverLogout]);
 +    // Dans tous les cas, la session locale est retirée, même si le serveur n'a pas répondu.
 +    await clearLocalSession();
      // La prochaine connexion redemande « Qui est là ? ».
