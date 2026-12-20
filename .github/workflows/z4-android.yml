@@ -62,12 +62,18 @@ jobs:
             export STORE_PASSWORD KEY_ALIAS
             export KEY_PASSWORD="${KEY_PASSWORD:-$STORE_PASSWORD}"
           else
+            # Une clé temporaire change la signature : les mises à jour de l'APK publiée sur main
+            # seraient alors refusées par Android. On refuse donc de publier sans clé permanente.
+            if [ "${GITHUB_REF:-}" = "refs/heads/main" ]; then
+              echo "::error::Secrets Z4_ANDROID_* absents : impossible de publier une APK sur main avec une clé temporaire." >&2
+              exit 1
+            fi
             export STORE_PASSWORD="$(openssl rand -hex 24)" KEY_ALIAS=z4
             export KEY_PASSWORD="$STORE_PASSWORD"
             keytool -genkeypair -noprompt -storetype JKS -keystore z4-release.jks \
               -storepass "$STORE_PASSWORD" -keypass "$KEY_PASSWORD" -alias "$KEY_ALIAS" \
               -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=z4 Anime"
-            echo "Signature de secours temporaire utilisée."
+            echo "Signature de secours temporaire utilisée (build de test, non publiable en mise à jour)."
           fi
           python3 - <<'PY'
           import os

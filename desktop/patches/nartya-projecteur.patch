@@ -1,8 +1,27 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index f0b45e4..8dc3733 100644
+index f0b45e4..268bd90 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -2530,11 +2530,12 @@ dependencies = [
+@@ -2283,6 +2283,18 @@ dependencies = [
+  "serde",
+ ]
+ 
++[[package]]
++name = "keyring"
++version = "3.6.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "eebcc3aff044e5944a8fbaf69eb277d11986064cba30c468730e8b9909fb551c"
++dependencies = [
++ "byteorder",
++ "log",
++ "windows-sys 0.60.2",
++ "zeroize",
++]
++
+ [[package]]
+ name = "kqueue"
+ version = "1.2.1"
+@@ -2530,11 +2542,13 @@ dependencies = [
  
  [[package]]
  name = "nartya"
@@ -10,12 +29,164 @@ index f0b45e4..8dc3733 100644
 +version = "1.2.0"
  dependencies = [
   "axum",
++ "keyring",
   "nartya-core",
   "netdev",
 + "reqwest 0.12.28",
   "serde_json",
   "sysinfo",
   "tauri",
+@@ -5887,6 +5901,15 @@ dependencies = [
+  "windows-targets 0.52.6",
+ ]
+ 
++[[package]]
++name = "windows-sys"
++version = "0.60.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "f2f500e4d28234f72040990ec9d39e3a6b950f9f22d3dba18416c35882612bcb"
++dependencies = [
++ "windows-targets 0.53.5",
++]
++
+ [[package]]
+ name = "windows-sys"
+ version = "0.61.2"
+@@ -5920,13 +5943,30 @@ dependencies = [
+  "windows_aarch64_gnullvm 0.52.6",
+  "windows_aarch64_msvc 0.52.6",
+  "windows_i686_gnu 0.52.6",
+- "windows_i686_gnullvm",
++ "windows_i686_gnullvm 0.52.6",
+  "windows_i686_msvc 0.52.6",
+  "windows_x86_64_gnu 0.52.6",
+  "windows_x86_64_gnullvm 0.52.6",
+  "windows_x86_64_msvc 0.52.6",
+ ]
+ 
++[[package]]
++name = "windows-targets"
++version = "0.53.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "4945f9f551b88e0d65f3db0bc25c33b8acea4d9e41163edf90dcd0b19f9069f3"
++dependencies = [
++ "windows-link 0.2.1",
++ "windows_aarch64_gnullvm 0.53.1",
++ "windows_aarch64_msvc 0.53.1",
++ "windows_i686_gnu 0.53.1",
++ "windows_i686_gnullvm 0.53.1",
++ "windows_i686_msvc 0.53.1",
++ "windows_x86_64_gnu 0.53.1",
++ "windows_x86_64_gnullvm 0.53.1",
++ "windows_x86_64_msvc 0.53.1",
++]
++
+ [[package]]
+ name = "windows-threading"
+ version = "0.1.0"
+@@ -5966,6 +6006,12 @@ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "32a4622180e7a0ec044bb555404c800bc9fd9ec262ec147edd5989ccd0c02cd3"
+ 
++[[package]]
++name = "windows_aarch64_gnullvm"
++version = "0.53.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a9d8416fa8b42f5c947f8482c43e7d89e73a173cead56d044f6a56104a6d1b53"
++
+ [[package]]
+ name = "windows_aarch64_msvc"
+ version = "0.42.2"
+@@ -5978,6 +6024,12 @@ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "09ec2a7bb152e2252b53fa7803150007879548bc709c039df7627cabbd05d469"
+ 
++[[package]]
++name = "windows_aarch64_msvc"
++version = "0.53.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b9d782e804c2f632e395708e99a94275910eb9100b2114651e04744e9b125006"
++
+ [[package]]
+ name = "windows_i686_gnu"
+ version = "0.42.2"
+@@ -5990,12 +6042,24 @@ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "8e9b5ad5ab802e97eb8e295ac6720e509ee4c243f69d781394014ebfe8bbfa0b"
+ 
++[[package]]
++name = "windows_i686_gnu"
++version = "0.53.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "960e6da069d81e09becb0ca57a65220ddff016ff2d6af6a223cf372a506593a3"
++
+ [[package]]
+ name = "windows_i686_gnullvm"
+ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "0eee52d38c090b3caa76c563b86c3a4bd71ef1a819287c19d586d7334ae8ed66"
+ 
++[[package]]
++name = "windows_i686_gnullvm"
++version = "0.53.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "fa7359d10048f68ab8b09fa71c3daccfb0e9b559aed648a8f95469c27057180c"
++
+ [[package]]
+ name = "windows_i686_msvc"
+ version = "0.42.2"
+@@ -6008,6 +6072,12 @@ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "240948bc05c5e7c6dabba28bf89d89ffce3e303022809e73deaefe4f6ec56c66"
+ 
++[[package]]
++name = "windows_i686_msvc"
++version = "0.53.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "1e7ac75179f18232fe9c285163565a57ef8d3c89254a30685b57d83a38d326c2"
++
+ [[package]]
+ name = "windows_x86_64_gnu"
+ version = "0.42.2"
+@@ -6020,6 +6090,12 @@ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "147a5c80aabfbf0c7d901cb5895d1de30ef2907eb21fbbab29ca94c5b08b1a78"
+ 
++[[package]]
++name = "windows_x86_64_gnu"
++version = "0.53.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "9c3842cdd74a865a8066ab39c8a7a473c0778a3f29370b5fd6b4b9aa7df4a499"
++
+ [[package]]
+ name = "windows_x86_64_gnullvm"
+ version = "0.42.2"
+@@ -6032,6 +6108,12 @@ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "24d5b23dc417412679681396f2b49f3de8c1473deb516bd34410872eff51ed0d"
+ 
++[[package]]
++name = "windows_x86_64_gnullvm"
++version = "0.53.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0ffa179e2d07eee8ad8f57493436566c7cc30ac536a3379fdf008f47f6bb7ae1"
++
+ [[package]]
+ name = "windows_x86_64_msvc"
+ version = "0.42.2"
+@@ -6044,6 +6126,12 @@ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
+ 
++[[package]]
++name = "windows_x86_64_msvc"
++version = "0.53.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d6bbff5f0aada427a1e5a6da5f1f98158182f26556f345ac9e04d36d0ebed650"
++
+ [[package]]
+ name = "winnow"
+ version = "0.5.40"
 diff --git a/android/app/build.gradle b/android/app/build.gradle
 index 19dff8b..9c86188 100644
 --- a/android/app/build.gradle
@@ -29,6 +200,18 @@ index 19dff8b..9c86188 100644
          minSdkVersion rootProject.ext.minSdkVersion
          targetSdkVersion rootProject.ext.targetSdkVersion
          versionCode androidVersionCode
+diff --git a/android/app/capacitor.build.gradle b/android/app/capacitor.build.gradle
+index 30bc37f..6e45547 100644
+--- a/android/app/capacitor.build.gradle
++++ b/android/app/capacitor.build.gradle
+@@ -9,6 +9,7 @@ android {
+ 
+ apply from: "../capacitor-cordova-android-plugins/cordova.variables.gradle"
+ dependencies {
++    implementation project(':aparajita-capacitor-secure-storage')
+     implementation project(':capacitor-app')
+     implementation project(':capacitor-browser')
+     implementation project(':capacitor-device')
 diff --git a/android/app/src/main/res/values/strings.xml b/android/app/src/main/res/values/strings.xml
 index 7c555e1..f29c64d 100644
 --- a/android/app/src/main/res/values/strings.xml
@@ -45,6 +228,20 @@ index 7c555e1..f29c64d 100644
 +    <string name="package_name">app.z4anime.android</string>
 +    <string name="custom_url_scheme">app.z4anime.android</string>
  </resources>
+diff --git a/android/capacitor.settings.gradle b/android/capacitor.settings.gradle
+index cd9bf67..a9698c6 100644
+--- a/android/capacitor.settings.gradle
++++ b/android/capacitor.settings.gradle
+@@ -2,6 +2,9 @@
+ include ':capacitor-android'
+ project(':capacitor-android').projectDir = new File('../node_modules/@capacitor/android/capacitor')
+ 
++include ':aparajita-capacitor-secure-storage'
++project(':aparajita-capacitor-secure-storage').projectDir = new File('../node_modules/@aparajita/capacitor-secure-storage/android')
++
+ include ':capacitor-app'
+ project(':capacitor-app').projectDir = new File('../node_modules/@capacitor/app/android')
+ 
 diff --git a/android/version.json b/android/version.json
 index b61ad84..4f1da46 100644
 --- a/android/version.json
@@ -289,10 +486,10 @@ index 7d7e1b0..15b3537 100644
      <link rel="preconnect" href="https://artworks.thetvdb.com" />
      <link rel="preconnect" href="https://s4.anilist.co" />
 diff --git a/package-lock.json b/package-lock.json
-index 8fc1fec..ddc0427 100644
+index 8fc1fec..fe87852 100644
 --- a/package-lock.json
 +++ b/package-lock.json
-@@ -1,12 +1,12 @@
+@@ -1,14 +1,15 @@
  {
    "name": "nartya",
 -  "version": "1.41.4",
@@ -306,8 +503,80 @@ index 8fc1fec..ddc0427 100644
 +      "version": "1.2.0",
        "license": "ISC",
        "dependencies": {
++        "@aparajita/capacitor-secure-storage": "^8.0.1",
          "ffmpeg-static": "^5.2.0"
-@@ -1562,7 +1562,7 @@
+       },
+       "devDependencies": {
+@@ -75,6 +76,22 @@
+         "url": "https://github.com/sponsors/sindresorhus"
+       }
+     },
++    "node_modules/@aparajita/capacitor-secure-storage": {
++      "version": "8.0.1",
++      "resolved": "https://registry.npmjs.org/@aparajita/capacitor-secure-storage/-/capacitor-secure-storage-8.0.1.tgz",
++      "integrity": "sha512-NSYIQtH6TyBgL3myumQGcCE3iecq2PtGNFlGxl1fJKEU37Dv5DudzDlwg42cgbVxCm1ay72g4X7rTSAvKULsVg==",
++      "license": "MIT",
++      "dependencies": {
++        "@capacitor/android": "^8.0.2",
++        "@capacitor/app": "^8.0.0",
++        "@capacitor/core": "^8.0.2",
++        "@capacitor/ios": "^8.0.2",
++        "@capacitor/keyboard": "^8.0.0"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
+     "node_modules/@babel/code-frame": {
+       "version": "7.29.7",
+       "resolved": "https://registry.npmjs.org/@babel/code-frame/-/code-frame-7.29.7.tgz",
+@@ -381,7 +398,6 @@
+       "version": "8.5.2",
+       "resolved": "https://registry.npmjs.org/@capacitor/android/-/android-8.5.2.tgz",
+       "integrity": "sha512-rtiaz78egCcS+vs29wkWCL3C+RhazKMSygXcjutwWP8NmO6r5UBxOvGf3Wjz5+ahobyQ723tn9gCePwRwcNDZQ==",
+-      "dev": true,
+       "license": "MIT",
+       "peerDependencies": {
+         "@capacitor/core": "^8.5.0"
+@@ -391,7 +407,6 @@
+       "version": "8.1.1",
+       "resolved": "https://registry.npmjs.org/@capacitor/app/-/app-8.1.1.tgz",
+       "integrity": "sha512-xM2ZTX5jK60tFtmjsmJv+Cdj1Qsb6NcavkqmdEnCPQBeya9oKhamZJxYOnQNj1ZvcJM7sWfG6BEtSLx42pisbA==",
+-      "dev": true,
+       "license": "MIT",
+       "peerDependencies": {
+         "@capacitor/core": ">=8.0.0"
+@@ -445,7 +460,6 @@
+       "version": "8.5.2",
+       "resolved": "https://registry.npmjs.org/@capacitor/core/-/core-8.5.2.tgz",
+       "integrity": "sha512-agnQbGdhGw/KZFuLf7H9SY2o+oE7upkr/WPQsYaokXP6f9chaE8iVmbKkfN6SVl4w3pmz7oZ3Ur1hbkmy1hx+w==",
+-      "dev": true,
+       "license": "MIT",
+       "dependencies": {
+         "tslib": "^2.1.0"
+@@ -475,12 +489,20 @@
+       "version": "8.5.2",
+       "resolved": "https://registry.npmjs.org/@capacitor/ios/-/ios-8.5.2.tgz",
+       "integrity": "sha512-eOT2S67AfTFG7KN0T3oxwAajrJz4rSye+ODfvChiwrk0F/+kWufFM1qU6cDjGJUOfwdAoeuEpZyWHSwZlu4GFg==",
+-      "dev": true,
+       "license": "MIT",
+       "peerDependencies": {
+         "@capacitor/core": "^8.5.0"
+       }
+     },
++    "node_modules/@capacitor/keyboard": {
++      "version": "8.0.6",
++      "resolved": "https://registry.npmjs.org/@capacitor/keyboard/-/keyboard-8.0.6.tgz",
++      "integrity": "sha512-Bbe+9V0qaT6dzEFJEK7BUWR01l2+vZE8FM5ITF/WgKtx+G6eGZ6d5+YiSMRJBAK0VGjdO59v8yiQ10Doa5KyvQ==",
++      "license": "MIT",
++      "peerDependencies": {
++        "@capacitor/core": ">=8.0.0"
++      }
++    },
+     "node_modules/@derhuerst/http-basic": {
+       "version": "8.2.4",
+       "resolved": "https://registry.npmjs.org/@derhuerst/http-basic/-/http-basic-8.2.4.tgz",
+@@ -1562,7 +1584,7 @@
        }
      },
      "node_modules/@isaacs/nonrecursive-glob-match": {
@@ -316,7 +585,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.0.tgz",
        "integrity": "sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==",
        "dev": true,
-@@ -1681,14 +1681,14 @@
+@@ -1681,14 +1703,14 @@
        }
      },
      "node_modules/@protobufjs/aspromise": {
@@ -333,7 +602,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/@protobufjs/base64/-/base64-1.1.2.tgz",
        "integrity": "sha512-AZkcAA5vnN/v4PDqKyMR5lx7hZttPDgClv83E//FMNhR2TMcLUhfRUBHCmSl0oi9zMgDDqRUJkSxO3wm85+XLg==",
        "dev": true,
-@@ -1702,14 +1702,14 @@
+@@ -1702,14 +1724,14 @@
        "license": "BSD-3-Clause"
      },
      "node_modules/@protobufjs/eventemitter": {
@@ -350,7 +619,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/@protobufjs/fetch/-/fetch-1.1.1.tgz",
        "integrity": "sha512-GpptLrs57adMSuHi3VNj0mAF8dwh36LMaYF6XyJ6JMWlVsc+t42tm1HSEDmOs3A8fC9yyeisgLhsTVQokOZ0zw==",
        "dev": true,
-@@ -1726,21 +1726,21 @@
+@@ -1726,21 +1748,21 @@
        "license": "BSD-3-Clause"
      },
      "node_modules/@protobufjs/path": {
@@ -375,7 +644,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/@protobufjs/utf8/-/utf8-1.1.2.tgz",
        "integrity": "sha512-b1UQwcEZ4yCnMCD8DAL1VlbvBJE9/IX4FTIp7BG1xYpf29SLazLSrqUkj4w7Y5y7cCVP6E5tcqqcI0xemPkHug==",
        "dev": true,
-@@ -2671,7 +2671,7 @@
+@@ -2671,7 +2693,7 @@
        ]
      },
      "node_modules/@standard-schema/spec": {
@@ -384,7 +653,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/@standard-schema/spec/-/spec-1.1.0.tgz",
        "integrity": "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==",
        "dev": true,
-@@ -3764,7 +3764,7 @@
+@@ -3764,7 +3786,7 @@
        }
      },
      "node_modules/buffer-from": {
@@ -393,7 +662,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/buffer-from/-/buffer-from-1.1.2.tgz",
        "integrity": "sha512-E+XQCRwSbaaiChtv6k6Dwgc+bx+Bs6vuKJHHl5kox/BaKbhiXzqQOwK4cO22yElGp2OCmjwVhT3HmxgyPGnJfQ==",
        "license": "MIT"
-@@ -4144,7 +4144,7 @@
+@@ -4144,7 +4166,7 @@
        "license": "MIT"
      },
      "node_modules/cookie": {
@@ -402,7 +671,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/cookie/-/cookie-1.1.1.tgz",
        "integrity": "sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==",
        "dev": true,
-@@ -4368,14 +4368,14 @@
+@@ -4368,14 +4390,14 @@
        }
      },
      "node_modules/detect-node-es": {
@@ -419,7 +688,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/devlop/-/devlop-1.1.0.tgz",
        "integrity": "sha512-RWmIqhcFf1lRYBvNmr7qTNuyCt/7/ns2jbpp1+PalgE/rDQcBT0fioSMUpJ93irlUhC5hrg4cYqe6U+0ImW0rA==",
        "dev": true,
-@@ -4654,7 +4654,7 @@
+@@ -4654,7 +4676,7 @@
        }
      },
      "node_modules/es-object-atoms": {
@@ -428,7 +697,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/es-object-atoms/-/es-object-atoms-1.1.2.tgz",
        "integrity": "sha512-HWcBoN6NileqtSydK2FqHbS/LoDd2pqrnQHLyJzBj4kOp/ky2MWMN694xOfkK8/SnUsW2DH7EfyVlydKCsm1Zw==",
        "dev": true,
-@@ -4683,7 +4683,7 @@
+@@ -4683,7 +4705,7 @@
        }
      },
      "node_modules/es-shim-unscopables": {
@@ -437,7 +706,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/es-shim-unscopables/-/es-shim-unscopables-1.1.0.tgz",
        "integrity": "sha512-d9T8ucsEhh8Bi1woXCf+TIKDIROLG5WCkxg8geBCbvk22kzwC5G2OnXVMO6FUsvQlgUUXQ2itephWDLqDzbeCw==",
        "dev": true,
-@@ -5202,7 +5202,7 @@
+@@ -5202,7 +5224,7 @@
        }
      },
      "node_modules/fd-slicer": {
@@ -446,7 +715,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/fd-slicer/-/fd-slicer-1.1.0.tgz",
        "integrity": "sha512-cE1qsB/VwyQozZ+q1dGxR8LBYNZeofhEdUNGSMbQD3Gw2lAzX9Zb3uIU6Ebc/Fmyjo9AWWfnn0AUCHqtevs/8g==",
        "dev": true,
-@@ -5415,7 +5415,7 @@
+@@ -5415,7 +5437,7 @@
        }
      },
      "node_modules/function-bind": {
@@ -455,7 +724,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/function-bind/-/function-bind-1.1.2.tgz",
        "integrity": "sha512-7XHNxH7qX9xG5mIwxkhumTox/MIRNcOgDrxWsMt2pAr23WHp6MrRlN7FBSFpCpr+oVO0F744iUgR82nJMfG2SA==",
        "dev": true,
-@@ -5538,7 +5538,7 @@
+@@ -5538,7 +5560,7 @@
        }
      },
      "node_modules/get-symbol-description": {
@@ -464,7 +733,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/get-symbol-description/-/get-symbol-description-1.1.0.tgz",
        "integrity": "sha512-w9UMqWwJxHNOvoNzSJ2oPF5wvYcvP7jUvYzhp67yEhTi17ZDBBC1z9pTdGuzjD+EFIqLSYRweZjqfiPzQ06Ebg==",
        "dev": true,
-@@ -5637,7 +5637,7 @@
+@@ -5637,7 +5659,7 @@
        "license": "ISC"
      },
      "node_modules/has-bigints": {
@@ -473,7 +742,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/has-bigints/-/has-bigints-1.1.0.tgz",
        "integrity": "sha512-R3pbpkcIqv2Pm3dUwgjclDRVmWpTJW2DcMzcIhEXEx1oh/CEMObMm3KLmRJOdvhM7o4uQBnwr8pzRK2sJWIqfg==",
        "dev": true,
-@@ -5689,7 +5689,7 @@
+@@ -5689,7 +5711,7 @@
        }
      },
      "node_modules/has-symbols": {
@@ -482,7 +751,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/has-symbols/-/has-symbols-1.1.0.tgz",
        "integrity": "sha512-1cDNdwJ2Jaohmb3sg4OmKaMBwuC48sYni5HUw2DvsC8LjGTLK9h+eb1X6RyuOHe4hT0ULCW68iomhjUoKUqlPQ==",
        "dev": true,
-@@ -5893,7 +5893,7 @@
+@@ -5893,7 +5915,7 @@
        "license": "MIT"
      },
      "node_modules/internal-slot": {
@@ -491,7 +760,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/internal-slot/-/internal-slot-1.1.0.tgz",
        "integrity": "sha512-4gd7VpWNQNB4UKKCFFVcp1AVv+FMOgs9NKzjHKusc8jTMhd5eL1NqQqOpE0KzMds804/yHlglp3uxgluOqAPLw==",
        "dev": true,
-@@ -5972,7 +5972,7 @@
+@@ -5972,7 +5994,7 @@
        }
      },
      "node_modules/is-bigint": {
@@ -500,7 +769,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/is-bigint/-/is-bigint-1.1.0.tgz",
        "integrity": "sha512-n4ZT37wG78iz03xPRKJrHTdZbe3IicyucEtdRsV5yglwc3GyUfbAfpSeD0FJ41NbUNSt5wbhqfp1fS+BgnvDFQ==",
        "dev": true,
-@@ -6065,7 +6065,7 @@
+@@ -6065,7 +6087,7 @@
        }
      },
      "node_modules/is-date-object": {
@@ -509,7 +778,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/is-date-object/-/is-date-object-1.1.0.tgz",
        "integrity": "sha512-PwwhEakHVKTdRNVOw+/Gyh0+MzlCl4R6qKvkhuvLtPMggI1WAHt9sOwZxQLSGpUaDnrdyDsomoRgNnCfKNSXXg==",
        "dev": true,
-@@ -6135,7 +6135,7 @@
+@@ -6135,7 +6157,7 @@
        }
      },
      "node_modules/is-finalizationregistry": {
@@ -518,7 +787,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/is-finalizationregistry/-/is-finalizationregistry-1.1.1.tgz",
        "integrity": "sha512-1pC6N8qWJbWoPtEjgcL2xyhQOP491EQjeUo3qTKcmV8YSDDJrOepfG8pcC7h/QgnQHYSv0mJ3Z/ZWxmatVrysg==",
        "dev": true,
-@@ -6161,7 +6161,7 @@
+@@ -6161,7 +6183,7 @@
        }
      },
      "node_modules/is-generator-function": {
@@ -527,7 +796,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/is-generator-function/-/is-generator-function-1.1.2.tgz",
        "integrity": "sha512-upqt1SkGkODW9tsGNG5mtXTXtECizwtS2kA161M+gJPc1xdb/Ax629af6YrTwcOeQHbewrPNlE5Dx7kzvXTizA==",
        "dev": true,
-@@ -6241,7 +6241,7 @@
+@@ -6241,7 +6263,7 @@
        }
      },
      "node_modules/is-number-object": {
@@ -536,7 +805,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/is-number-object/-/is-number-object-1.1.1.tgz",
        "integrity": "sha512-lZhclumE1G6VYD8VHe35wFaIif+CTy5SJIi5+3y4psDgWu4wPDoBhF8NxUOinEc7pHgiTsT6MaBb92rKhhD+Xw==",
        "dev": true,
-@@ -6319,7 +6319,7 @@
+@@ -6319,7 +6341,7 @@
        }
      },
      "node_modules/is-string": {
@@ -545,7 +814,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/is-string/-/is-string-1.1.1.tgz",
        "integrity": "sha512-BtEeSsoaQjlSPBemMQIrY1MY0uM6vnS1g5fmufYOtnxLGUZM2178PKbhsk7Ffv58IX+ZtcvoGwccYsh0PglkAA==",
        "dev": true,
-@@ -6336,7 +6336,7 @@
+@@ -6336,7 +6358,7 @@
        }
      },
      "node_modules/is-symbol": {
@@ -554,7 +823,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/is-symbol/-/is-symbol-1.1.1.tgz",
        "integrity": "sha512-9gGx6GTtCQM73BgmHQXfDmLtfjjTUDSyoxTCbp5WtoixAhfgsDirWIcVQ/IHpvI5Vgd5i/J5F7B9cN/WlVbC/w==",
        "dev": true,
-@@ -6383,7 +6383,7 @@
+@@ -6383,7 +6405,7 @@
        }
      },
      "node_modules/is-weakref": {
@@ -563,7 +832,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/is-weakref/-/is-weakref-1.1.1.tgz",
        "integrity": "sha512-6i9mGWSlqzNMEqpCp93KwRS1uUOodk2OJ6b+sq7ZPDSy2WuI5NFIxp/254TytR8ftefexkWn5xNiHUNpPOfSew==",
        "dev": true,
-@@ -6725,7 +6725,7 @@
+@@ -6725,7 +6747,7 @@
        }
      },
      "node_modules/math-intrinsics": {
@@ -572,7 +841,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/math-intrinsics/-/math-intrinsics-1.1.0.tgz",
        "integrity": "sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==",
        "dev": true,
-@@ -7889,7 +7889,7 @@
+@@ -7889,7 +7911,7 @@
        }
      },
      "node_modules/object-keys": {
@@ -581,7 +850,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/object-keys/-/object-keys-1.1.1.tgz",
        "integrity": "sha512-NuAESUOUMrlIXOfHKzD6bpPu3tYt3xvjNdRIQ+FeT0lNb4K8WR70CaDxhuNguS2XG+GjkyMwOzsN5ZktImfhLA==",
        "dev": true,
-@@ -8184,7 +8184,7 @@
+@@ -8184,7 +8206,7 @@
        "license": "MIT"
      },
      "node_modules/picocolors": {
@@ -590,7 +859,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz",
        "integrity": "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==",
        "dev": true,
-@@ -8239,7 +8239,7 @@
+@@ -8239,7 +8261,7 @@
        }
      },
      "node_modules/possible-typed-array-names": {
@@ -599,7 +868,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/possible-typed-array-names/-/possible-typed-array-names-1.1.0.tgz",
        "integrity": "sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==",
        "dev": true,
-@@ -8952,7 +8952,7 @@
+@@ -8952,7 +8974,7 @@
        }
      },
      "node_modules/reusify": {
@@ -608,7 +877,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/reusify/-/reusify-1.1.0.tgz",
        "integrity": "sha512-g6QUff04oZpHs0eG5p83rFLhHeV00ug/Yf9nZM6fLeUrPguBTkTQOdpAWWspMh55TZfVQDPaN3NQJfbVRAxdIw==",
        "dev": true,
-@@ -9134,7 +9134,7 @@
+@@ -9134,7 +9156,7 @@
        "license": "MIT"
      },
      "node_modules/safe-regex-test": {
@@ -617,7 +886,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/safe-regex-test/-/safe-regex-test-1.1.0.tgz",
        "integrity": "sha512-x/+Cz4YrimQxQccJf5mKEbIa1NzeCRNI5Ecl/ekmlYaampdNLPalVyIcCZNNH3MvmqBugV5TMYZXv0ljslUlaw==",
        "dev": true,
-@@ -9277,7 +9277,7 @@
+@@ -9277,7 +9299,7 @@
        }
      },
      "node_modules/side-channel": {
@@ -626,7 +895,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/side-channel/-/side-channel-1.1.1.tgz",
        "integrity": "sha512-6x6dK6zJdpTzF4sQeNYxwtvBzf6Eg4GtlesS94HOvTudUeyK2WXAaIfmDgsyslYrRBeFIlsi54AYsFGUuhmvrQ==",
        "dev": true,
-@@ -9441,7 +9441,7 @@
+@@ -9441,7 +9463,7 @@
        }
      },
      "node_modules/stop-iteration-iterator": {
@@ -635,7 +904,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/stop-iteration-iterator/-/stop-iteration-iterator-1.1.0.tgz",
        "integrity": "sha512-eLoXW/DHyl62zxY4SCaIgnRhuMr6ri4juEYARS8E6sCEqzKpOiE521Ucofdx+KnDZl5xmvGYaaKCk5FEOxJCoQ==",
        "dev": true,
-@@ -9829,7 +9829,7 @@
+@@ -9829,7 +9851,7 @@
        }
      },
      "node_modules/thunky": {
@@ -644,7 +913,15 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/thunky/-/thunky-1.1.0.tgz",
        "integrity": "sha512-eHY7nBftgThBqOyHGVN+l8gF0BucP09fMo0oO/Lb0w1OF80dJv+lDVpXG60WMQvkcxAkNybKsrEIE3ZtKGmPrA==",
        "dev": true,
-@@ -10039,7 +10039,7 @@
+@@ -9939,7 +9961,6 @@
+       "version": "2.8.1",
+       "resolved": "https://registry.npmjs.org/tslib/-/tslib-2.8.1.tgz",
+       "integrity": "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==",
+-      "dev": true,
+       "license": "0BSD"
+     },
+     "node_modules/type-check": {
+@@ -10039,7 +10060,7 @@
        "license": "MIT"
      },
      "node_modules/unbox-primitive": {
@@ -653,7 +930,7 @@ index 8fc1fec..ddc0427 100644
        "resolved": "https://registry.npmjs.org/unbox-primitive/-/unbox-primitive-1.1.0.tgz",
        "integrity": "sha512-nWJ91DjeOkej/TA8pXQ3myruKpKEYgqvpw9lz4OPHj/NWFNluYrjbz9j01CJ8yKQd2g4jFoOkINCTW2I5LEEyw==",
        "dev": true,
-@@ -10456,7 +10456,7 @@
+@@ -10456,7 +10477,7 @@
        }
      },
      "node_modules/which-boxed-primitive": {
@@ -663,7 +940,7 @@ index 8fc1fec..ddc0427 100644
        "integrity": "sha512-TbX3mj8n0odCBFVlY8AxkqcHASw3L60jIuF8jFP78az3C2YhmGvqbHBpAjTRH2/xqYunrJ9g1jSyjCjpoWzIAA==",
        "dev": true,
 diff --git a/package.json b/package.json
-index fd444d2..6cfb0da 100644
+index fd444d2..6d22b5d 100644
 --- a/package.json
 +++ b/package.json
 @@ -1,6 +1,6 @@
@@ -679,10 +956,18 @@ index fd444d2..6cfb0da 100644
      "dev:tauri:public": "tauri dev",
      "lint": "eslint .",
 -    "test:unit": "node --test test/audio-track.test.mjs test/platform-contract.test.mjs test/shared-extract.test.mjs test/persisted-cache.test.mjs test/video-providers.test.mjs test/stream-anonymization.test.mjs test/version-gate.test.mjs test/hls-detection.test.mjs test/quality-levels.test.mjs test/download-recovery.test.mjs test/session-guards.test.mjs test/changelog.test.mjs test/android-release-manifest.test.mjs test/ios-release-manifest.test.mjs test/profile-session.test.mjs test/progress-batcher.test.mjs test/map-limit.test.mjs test/changelog-shape.test.mjs test/season-sort.test.mjs",
-+    "test:unit": "node --test test/manga-home.test.mjs test/audio-track.test.mjs test/platform-contract.test.mjs test/shared-extract.test.mjs test/persisted-cache.test.mjs test/video-providers.test.mjs test/stream-anonymization.test.mjs test/version-gate.test.mjs test/hls-detection.test.mjs test/quality-levels.test.mjs test/download-recovery.test.mjs test/session-guards.test.mjs test/changelog.test.mjs test/android-release-manifest.test.mjs test/ios-release-manifest.test.mjs test/profile-session.test.mjs test/progress-batcher.test.mjs test/map-limit.test.mjs test/changelog-shape.test.mjs test/season-sort.test.mjs",
++    "test:unit": "node --test test/manga-home.test.mjs test/audio-track.test.mjs test/platform-contract.test.mjs test/shared-extract.test.mjs test/persisted-cache.test.mjs test/video-providers.test.mjs test/stream-anonymization.test.mjs test/version-gate.test.mjs test/hls-detection.test.mjs test/quality-levels.test.mjs test/download-recovery.test.mjs test/session-guards.test.mjs test/changelog.test.mjs test/android-release-manifest.test.mjs test/ios-release-manifest.test.mjs test/profile-session.test.mjs test/progress-batcher.test.mjs test/map-limit.test.mjs test/changelog-shape.test.mjs test/season-sort.test.mjs test/signout-timeouts.test.mjs test/manga-errors.test.mjs test/catalog-key.test.mjs test/diagnostics-report.test.mjs test/anime4k-tuning.test.mjs",
      "test:providers": "cargo run -p nartya-core --example providers_smoke",
      "test:providers:ui": "node test/video-providers-ui-smoke.mjs",
      "test:cast:fake": "node test/cast-fake-receiver.mjs",
+@@ -53,6 +53,7 @@
+     "url": "https://github.com/NartyaTeam/nartya/issues"
+   },
+   "dependencies": {
++    "@aparajita/capacitor-secure-storage": "^8.0.1",
+     "ffmpeg-static": "^5.2.0"
+   },
+   "devDependencies": {
 diff --git a/public/z4-anime-mark.svg b/public/z4-anime-mark.svg
 new file mode 100644
 index 0000000..b8963a5
@@ -705,7 +990,7 @@ index 0000000..b8963a5
 +  <path d="M57 112l28 17-28 17z" fill="#ff9850"/>
 +</svg>
 diff --git a/src-tauri/Cargo.toml b/src-tauri/Cargo.toml
-index 94318e5..85e54f6 100644
+index 94318e5..f571834 100644
 --- a/src-tauri/Cargo.toml
 +++ b/src-tauri/Cargo.toml
 @@ -1,6 +1,6 @@
@@ -716,7 +1001,7 @@ index 94318e5..85e54f6 100644
  description = "Application de streaming d'anime"
  authors = ["NartyaTeam"]
  edition = "2021"
-@@ -22,6 +22,7 @@ tauri-plugin-deep-link = "2"
+@@ -22,12 +22,15 @@ tauri-plugin-deep-link = "2"
  tauri-plugin-opener = "2"
  tauri-plugin-dialog = "2.7.3"
  serde_json = "1"
@@ -724,6 +1009,14 @@ index 94318e5..85e54f6 100644
  tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync"] }
  axum = "0.8"
  urlencoding = "2"
+ url = "2"
+ sysinfo = { version = "0.37", default-features = false, features = ["system"] }
+ netdev = "0.36"
++# Clé du catalogue : Windows Credential Manager.
++keyring = { version = "3", features = ["windows-native"] }
+ 
+ [dev-dependencies]
+ tempfile = "3"
 diff --git a/src-tauri/build.rs b/src-tauri/build.rs
 index fdce4a3..f521dfe 100644
 --- a/src-tauri/build.rs
@@ -769,20 +1062,21 @@ index 96ee918..0875ff7 100644
      "allow-downloads-list",
      "allow-downloads-start",
 diff --git a/src-tauri/src/commands.rs b/src-tauri/src/commands.rs
-index c989e44..4bba11d 100644
+index c989e44..22f3538 100644
 --- a/src-tauri/src/commands.rs
 +++ b/src-tauri/src/commands.rs
-@@ -4,8 +4,7 @@ use tauri_plugin_opener::OpenerExt;
+@@ -4,8 +4,8 @@ use tauri_plugin_opener::OpenerExt;
  
  use crate::{
      captcha,
 -    host::TauriHost,
 -    hub, oauth,
 +    oauth,
++    secure_key,
      session::{is_session_key, SharedSession},
      state::AppState,
      system,
-@@ -32,29 +31,9 @@ pub fn app_quit(app: AppHandle) -> Value {
+@@ -32,29 +32,9 @@ pub fn app_quit(app: AppHandle) -> Value {
      json!({ "success": true })
  }
  
@@ -814,10 +1108,26 @@ index c989e44..4bba11d 100644
  }
  
  #[tauri::command]
-@@ -97,6 +76,40 @@ pub fn session_remove(session: Session, key: String) -> bool {
+@@ -97,6 +77,56 @@ pub fn session_remove(session: Session, key: String) -> bool {
      is_session_key(&key) && session.remove(&key)
  }
  
++// Clé du catalogue manga : coffre du système, jamais de repli en clair.
++#[tauri::command(async)]
++pub fn catalog_key_get() -> Result<Option<String>, String> {
++    secure_key::get()
++}
++
++#[tauri::command(async)]
++pub fn catalog_key_set(value: String) -> Result<(), String> {
++    secure_key::set(&value)
++}
++
++#[tauri::command(async)]
++pub fn catalog_key_clear() -> Result<(), String> {
++    secure_key::clear()
++}
++
 +/// Le catalogue ne peut appeler que ces deux routes de l'API HTTPS configurée.
 +#[tauri::command]
 +pub async fn manga_resource(
@@ -967,10 +1277,17 @@ index cae400d..e62874e 100644
      }
  }
 diff --git a/src-tauri/src/lib.rs b/src-tauri/src/lib.rs
-index 0a88cd6..6c71813 100644
+index 0a88cd6..1732c80 100644
 --- a/src-tauri/src/lib.rs
 +++ b/src-tauri/src/lib.rs
-@@ -9,7 +9,7 @@ mod window;
+@@ -3,13 +3,14 @@ mod commands;
+ mod deep_link;
+ mod host;
+ mod migrate;
++mod secure_key;
+ mod party_hub;
+ mod state;
+ mod window;
  
  // Le cœur est partagé avec les autres coques ; les modules de la coque l'atteignent par ces chemins.
  pub use nartya_core::{
@@ -979,7 +1296,7 @@ index 0a88cd6..6c71813 100644
  };
  
  use std::sync::Arc;
-@@ -46,9 +46,6 @@ pub fn run() {
+@@ -46,9 +47,6 @@ pub fn run() {
              commands::open_external,
              commands::app_quit,
              commands::app_focus,
@@ -989,15 +1306,18 @@ index 0a88cd6..6c71813 100644
              commands::get_version,
              commands::get_machine_id,
              commands::get_anime4k_capabilities,
-@@ -57,6 +54,7 @@ pub fn run() {
+@@ -57,6 +55,10 @@ pub fn run() {
              commands::session_get,
              commands::session_set,
              commands::session_remove,
++            commands::catalog_key_get,
++            commands::catalog_key_set,
++            commands::catalog_key_clear,
 +            commands::manga_resource,
              commands::resolve_stream,
              commands::downloads_list,
              commands::downloads_start,
-@@ -112,20 +110,8 @@ pub fn run() {
+@@ -112,20 +114,8 @@ pub fn run() {
                  let _ = notify.emit_to("main", "session:changed", value);
              });
  
@@ -1020,7 +1340,7 @@ index 0a88cd6..6c71813 100644
              handle.state::<state::AppState>().set_defer_reveal(deferred);
  
              // Même canal que le deep-link.
-@@ -137,7 +123,7 @@ pub fn run() {
+@@ -137,7 +127,7 @@ pub fn run() {
              }
              // Même dossier de données qu'Electron (`%APPDATA%\nartya`) : les téléchargements
              // faits avec l'une ou l'autre coque restent dans la même bibliothèque.
@@ -1029,7 +1349,7 @@ index 0a88cd6..6c71813 100644
              let (doc, default_root, root) = downloads::open_root(&data_dir);
              let (parts, service) = tauri::async_runtime::block_on(stream::start(root.clone()));
              // Le cœur lance des tâches Tokio : les constructeurs s'exécutent dans le runtime de Tauri.
-@@ -175,7 +161,7 @@ pub fn run() {
+@@ -175,7 +165,7 @@ pub fn run() {
                  }
              }
  
@@ -1038,6 +1358,78 @@ index 0a88cd6..6c71813 100644
              window::create_main(&handle, import)?;
              window::schedule_reveal_fallback(&handle, deferred);
              Ok(())
+diff --git a/src-tauri/src/secure_key.rs b/src-tauri/src/secure_key.rs
+new file mode 100644
+index 0000000..0790c24
+--- /dev/null
++++ b/src-tauri/src/secure_key.rs
+@@ -0,0 +1,66 @@
++//! Clé API du catalogue manga, rangée dans le coffre du système (Windows Credential Manager).
++//! Elle n'est jamais écrite dans le stockage de la page ni dans un fichier en clair.
++
++const SERVICE: &str = "app.z4anime.desktop";
++const USER: &str = "catalog-api-key";
++const MAX_LEN: usize = 256;
++
++/// Même règle que le catalogue : clés personnelles `nk_` et caractères alphanumériques.
++pub fn validate(value: &str) -> Result<(), String> {
++    let ok = value.starts_with("nk_")
++        && value.len() <= MAX_LEN
++        && value.len() > 3
++        && value
++            .bytes()
++            .all(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'-');
++    if ok {
++        Ok(())
++    } else {
++        Err("La clé doit commencer par nk_ et ne contenir que des lettres, chiffres, _ ou -.".into())
++    }
++}
++
++fn entry() -> Result<keyring::Entry, String> {
++    keyring::Entry::new(SERVICE, USER).map_err(|_| "Stockage sécurisé indisponible".to_string())
++}
++
++pub fn get() -> Result<Option<String>, String> {
++    match entry()?.get_password() {
++        Ok(value) => Ok(Some(value)),
++        Err(keyring::Error::NoEntry) => Ok(None),
++        Err(_) => Err("Lecture du stockage sécurisé impossible".into()),
++    }
++}
++
++pub fn set(value: &str) -> Result<(), String> {
++    validate(value)?;
++    entry()?
++        .set_password(value)
++        .map_err(|_| "Écriture dans le stockage sécurisé impossible".to_string())
++}
++
++pub fn clear() -> Result<(), String> {
++    match entry()?.delete_credential() {
++        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
++        Err(_) => Err("Suppression dans le stockage sécurisé impossible".into()),
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::validate;
++
++    #[test]
++    fn accepte_les_cles_nk() {
++        assert!(validate("nk_abc-123_XYZ").is_ok());
++    }
++
++    #[test]
++    fn refuse_les_formats_invalides() {
++        assert!(validate("").is_err());
++        assert!(validate("nk_").is_err());
++        assert!(validate("sk_abc").is_err());
++        assert!(validate("nk_avec espace").is_err());
++        assert!(validate(&format!("nk_{}", "a".repeat(300))).is_err());
++    }
++}
 diff --git a/src-tauri/src/window.rs b/src-tauri/src/window.rs
 index 861936a..db1da27 100644
 --- a/src-tauri/src/window.rs
@@ -1150,7 +1542,7 @@ index 95e2529..264bd32 100644
    }
  }
 diff --git a/src/App.jsx b/src/App.jsx
-index 2bac8d2..1b60ba0 100644
+index 2bac8d2..785b842 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -4,14 +4,11 @@ import { Routes, Route, Navigate, useLocation, useNavigate } from "react-router-
@@ -1195,7 +1587,7 @@ index 2bac8d2..1b60ba0 100644
  const SearchHubPage = lazy(() => import("@/pages/SearchHubPage"));
  const PlanningPage = lazy(() => import("@/pages/PlanningPage"));
  const UpcomingPage = lazy(() => import("@/pages/UpcomingPage"));
-@@ -49,34 +44,13 @@ const ScanReaderPage = lazy(() => import("@/pages/ScanReaderPage"));
+@@ -49,34 +44,14 @@ const ScanReaderPage = lazy(() => import("@/pages/ScanReaderPage"));
  const FavoritesPage = lazy(() => import("@/pages/FavoritesPage"));
  const MyListsPage = lazy(() => import("@/pages/MyListsPage"));
  const HistoryPage = lazy(() => import("@/pages/HistoryPage"));
@@ -1212,6 +1604,7 @@ index 2bac8d2..1b60ba0 100644
 -const EquipePage = lazy(() => import("@/pages/EquipePage"));
 -const UptimePage = lazy(() => import("@/pages/UptimePage"));
 -const ReportsPage = lazy(() => import("@/pages/ReportsPage"));
++const DiagnosticsPage = lazy(() => import("@/pages/DiagnosticsPage"));
  const DownloadsPage = lazy(() => import("@/pages/DownloadsPage"));
 -const PartyHomePage = lazy(() => import("@/pages/party/PartyHomePage"));
 -const PartyRoomPage = lazy(() => import("@/pages/party/PartyRoomPage"));
@@ -1231,7 +1624,7 @@ index 2bac8d2..1b60ba0 100644
  
  // Hors ligne, les autres routes renvoient vers les téléchargements.
  const OFFLINE_ALLOWED_PREFIXES = [
-@@ -127,7 +101,6 @@ export default function App() {
+@@ -127,7 +102,6 @@ export default function App() {
  
    useClientHeartbeat();
  
@@ -1239,7 +1632,7 @@ index 2bac8d2..1b60ba0 100644
  
    useEffect(() => {
      init();
-@@ -242,18 +215,6 @@ export default function App() {
+@@ -242,18 +216,6 @@ export default function App() {
      );
    }
  
@@ -1258,7 +1651,7 @@ index 2bac8d2..1b60ba0 100644
    if (banned) {
      return <BanScreen kind={banKind} reason={banReason} until={banUntil} />;
    }
-@@ -267,186 +228,39 @@ export default function App() {
+@@ -267,186 +229,40 @@ export default function App() {
    }
  
    return (
@@ -1462,6 +1855,7 @@ index 2bac8d2..1b60ba0 100644
 +          <Route path="/history" element={<ProtectedRoute requireAccount feature="history"><HistoryPage /></ProtectedRoute>} />
 +          <Route path="/profile" element={<ProtectedRoute requireAccount feature="profile"><ProfilePage /></ProtectedRoute>} />
 +          <Route path="/settings" element={<ProtectedRoute requireAccount feature="settings"><SettingsPage /></ProtectedRoute>} />
++          <Route path="/settings/diagnostics" element={<DiagnosticsPage />} />
 +        </Route>
 +        <Route path="*" element={<Navigate to="/" replace />} />
        </Routes>
@@ -1486,17 +1880,23 @@ index d1c1792..a760b7e 100644
    };
    return messages[code] || "Une erreur est survenue. Réessaie dans un instant.";
 diff --git a/src/api/animeApi.js b/src/api/animeApi.js
-index 641a17e..65ecc35 100644
+index 641a17e..65b8dbc 100644
 --- a/src/api/animeApi.js
 +++ b/src/api/animeApi.js
-@@ -1,3 +1,6 @@
+@@ -1,3 +1,12 @@
 +import { fetchMangaResource } from "@/api/mangaTransport";
-+import { readCatalogKey } from "@/utils/catalogKey.mjs";
++import { readCatalogKey } from "@/utils/catalogKeyStore.js";
 +import { normalizeMangaHome, mangaHomeFromCatalog } from "@/utils/mangaHome.mjs";
++import {
++  MANGA_LOAD_BUDGET_MS,
++  describeMangaError,
++  withRetries,
++} from "@/utils/mangaErrors.mjs";
++import { withTimeout } from "@/lib/timeouts.mjs";
  import { getApiBaseUrl, API_CONFIG } from "@/config/config";
  import { supabase } from "@/lib/supabase";
  import { normalizeFrenchElisions } from "@/utils/typography";
-@@ -6,10 +9,28 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+@@ -6,10 +15,28 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  
  /** Hors session, l'appel part sans jeton : une session absente ne doit pas casser le catalogue. */
  async function authHeaders() {
@@ -1528,7 +1928,7 @@ index 641a17e..65ecc35 100644
    } catch {
      return {};
    }
-@@ -20,9 +41,10 @@ async function get(path, { retries = 2, timeout = API_CONFIG.TIMEOUT } = {}) {
+@@ -20,9 +47,10 @@ async function get(path, { retries = 2, timeout = API_CONFIG.TIMEOUT } = {}) {
    let lastErr;
    for (let attempt = 0; attempt <= retries; attempt++) {
      try {
@@ -1540,45 +1940,55 @@ index 641a17e..65ecc35 100644
        });
        if (!res.ok) {
          if (res.status >= 500 && attempt < retries) {
-@@ -67,8 +89,30 @@ export async function getHomeSections() {
+@@ -67,8 +95,39 @@ export async function getHomeSections() {
  }
  
  /** Tops AniList filtrés sur les œuvres disponibles en scans. */
 +let mangaLoadError = "";
 +export const getMangaLoadError = () => mangaLoadError;
 +
++/**
++ * Accueil manga : bornée dans le temps (jamais de spinner infini), avec tentatives limitées sur
++ * les erreurs transitoires et repli sur le catalogue. En cas d'échec, `getMangaLoadError()`
++ * donne la cause précise.
++ */
  export async function getMangaHomeSections() {
 -  return (await get("/v1/manga/home")).data;
 +  mangaLoadError = "";
-+  const options = { apiKey: readCatalogKey(), sessionHeaders: authHeaders };
 +  try {
-+    const home = normalizeMangaHome((await fetchMangaResource("home", options)).data);
-+    if (home.hero.length || home.rows.length) return home;
-+  } catch {
-+    // Essayer le catalogue quand l'accueil est indisponible.
-+  }
-+  try {
-+    const catalog = await fetchMangaResource("catalog", options);
-+    const fallback = mangaHomeFromCatalog(catalog.data);
-+    if (!fallback.hero.length) throw new Error("Catalogue manga vide");
-+    return fallback;
++    return await withTimeout(loadMangaHome, MANGA_LOAD_BUDGET_MS, "Chargement des mangas");
 +  } catch (error) {
-+    const detail = String(error?.message || error);
-+    mangaLoadError = /HTTP 401/.test(detail) ? "Session ou clé API refusée (HTTP 401)."
-+      : /HTTP 403/.test(detail) ? "Accès au catalogue refusé (HTTP 403)."
-+      : "Le service catalogue ne répond pas correctement.";
++    mangaLoadError = describeMangaError(error);
 +    throw error;
 +  }
++}
++
++async function loadMangaHome() {
++  const apiKey = await readCatalogKey();
++  const options = { apiKey, sessionHeaders: authHeaders };
++  try {
++    const home = normalizeMangaHome(
++      (await withRetries(() => fetchMangaResource("home", options))).data
++    );
++    if (home.hero.length || home.rows.length) return home;
++  } catch {
++    // Accueil indisponible : le catalogue prend le relais ci-dessous.
++  }
++  const catalog = await withRetries(() => fetchMangaResource("catalog", options));
++  const fallback = mangaHomeFromCatalog(catalog.data);
++  if (!fallback.hero.length) throw new Error("Catalogue manga vide");
++  return fallback;
  }
  
  /** Null si rien de pertinent. */
 diff --git a/src/api/mangaTransport.js b/src/api/mangaTransport.js
 new file mode 100644
-index 0000000..fb7fe46
+index 0000000..04a9c47
 --- /dev/null
 +++ b/src/api/mangaTransport.js
-@@ -0,0 +1,33 @@
+@@ -0,0 +1,53 @@
 +import { getApiBaseUrl } from "@/config/config";
++import { withTimeout } from "@/lib/timeouts.mjs";
 +
 +// Les routes sont fixes. Aucun jeton n'est envoyé vers une URL fournie par l'utilisateur.
 +const ROUTES = {
@@ -1586,30 +1996,49 @@ index 0000000..fb7fe46
 +  catalog: "/v1/manga/catalog?sort=score&page=1",
 +};
 +
++// Délai identique sur les trois transports (Rust, natif Android, navigateur). Le Rust et le
++// natif ont déjà leurs propres délais : celui-ci ne sert qu'à ne jamais rester bloqué.
++export const MANGA_TRANSPORT_TIMEOUT_MS = 15_000;
++
++function ensureOk(status) {
++  if (status !== 200) throw new Error(`Catalogue : HTTP ${status}`);
++}
++
 +export async function fetchMangaResource(route, { apiKey, sessionHeaders }) {
 +  const path = ROUTES[route];
 +  if (!path) throw new Error("Route manga inconnue");
++  const label = "Catalogue manga";
++
 +  if (typeof window !== "undefined" && window.__TAURI__?.core) {
 +    // Le cœur lit la session native et vérifie la destination.
-+    const result = await window.__TAURI__.core.invoke("manga_resource", { route, apiKey: apiKey || null });
-+    if (result.status !== 200) throw new Error(`Catalogue : HTTP ${result.status}`);
-+    return result.body;
++    return withTimeout(async () => {
++      const result = await window.__TAURI__.core.invoke("manga_resource", { route, apiKey: apiKey || null });
++      ensureOk(result.status);
++      return result.body;
++    }, MANGA_TRANSPORT_TIMEOUT_MS, label);
 +  }
++
 +  const headers = apiKey ? { Authorization: `Bearer ${apiKey}` } : await sessionHeaders();
 +  const url = `${getApiBaseUrl()}${path}`;
++
 +  if (typeof window !== "undefined" && window.Capacitor?.isNativePlatform?.()) {
 +    // Le client HTTP natif évite les restrictions CORS des WebView.
-+    const { CapacitorHttp } = await import("@capacitor/core");
-+    const result = await CapacitorHttp.get({
-+      url, headers, connectTimeout: 8000, readTimeout: 12000,
-+      disableRedirects: true,
-+    });
-+    if (result.status !== 200) throw new Error(`Catalogue : HTTP ${result.status}`);
-+    return typeof result.data === "string" ? JSON.parse(result.data) : result.data;
++    return withTimeout(async () => {
++      const { CapacitorHttp } = await import("@capacitor/core");
++      const result = await CapacitorHttp.get({
++        url, headers, connectTimeout: 8000, readTimeout: 12000,
++        disableRedirects: true,
++      });
++      ensureOk(result.status);
++      return typeof result.data === "string" ? JSON.parse(result.data) : result.data;
++    }, MANGA_TRANSPORT_TIMEOUT_MS, label);
 +  }
-+  const response = await fetch(url, { headers, signal: AbortSignal.timeout(12000), redirect: "error" });
-+  if (!response.ok) throw new Error(`Catalogue : HTTP ${response.status}`);
-+  return response.json();
++
++  return withTimeout(async () => {
++    const response = await fetch(url, { headers, signal: AbortSignal.timeout(12000), redirect: "error" });
++    if (!response.ok) throw new Error(`Catalogue : HTTP ${response.status}`);
++    return response.json();
++  }, MANGA_TRANSPORT_TIMEOUT_MS, label);
 +}
 diff --git a/src/components/BanScreen.jsx b/src/components/BanScreen.jsx
 index f8e26e2..3f5d97c 100644
@@ -2287,10 +2716,35 @@ index aa7366f..86b83a0 100644
      </div>
    );
 diff --git a/src/components/layout/MobileNavigation.jsx b/src/components/layout/MobileNavigation.jsx
-index 700894a..18fa2de 100644
+index 700894a..1b10645 100644
 --- a/src/components/layout/MobileNavigation.jsx
 +++ b/src/components/layout/MobileNavigation.jsx
-@@ -150,19 +150,11 @@ export default function MobileNavigation({ searchPath = "/recherche", forceVisib
+@@ -4,24 +4,17 @@ import { NavLink, useLocation } from "react-router-dom";
+ import {
+   BookOpen,
+   CalendarDays,
+-  Clapperboard,
+   Download,
+   Heart,
+-  HelpCircle,
+   History,
+-  LayoutList,
+   Home,
+   ListChecks,
+   LogIn,
+   Loader2,
+-  Megaphone,
+   Menu,
+-  MessagesSquare,
+   Search,
+   Settings,
+   Sparkles,
+-  Trophy,
+-  UserPlus,
+   X,
+ } from "lucide-react";
+ import { Avatar } from "@/components/ui/Avatar";
+@@ -150,21 +143,13 @@ export default function MobileNavigation({ searchPath = "/recherche", forceVisib
        [
          online && { to: "/mangas", icon: BookOpen, label: "Mangas" },
          online && { to: "/prochainement", icon: Sparkles, label: "À venir" },
@@ -2308,8 +2762,11 @@ index 700894a..18fa2de 100644
 -        online && session && { to: "/reports", icon: MessagesSquare, label: "Signalements" },
 -        online && { to: "/faq", icon: HelpCircle, label: "Aide" },
        ].filter(Boolean),
-     [online, session, hasUnreadChangelog],
+-    [online, session, hasUnreadChangelog],
++    [online, session],
    );
+ 
+   const moreActive = sheetItems.some((item) => routeIsActive(pathname, item.to));
 diff --git a/src/components/layout/Sidebar.jsx b/src/components/layout/Sidebar.jsx
 index 7690962..188ae3b 100644
 --- a/src/components/layout/Sidebar.jsx
@@ -2824,33 +3281,62 @@ index 7690962..188ae3b 100644
  }
 diff --git a/src/components/manga/CatalogKeyForm.jsx b/src/components/manga/CatalogKeyForm.jsx
 new file mode 100644
-index 0000000..58c6f32
+index 0000000..cd7c66d
 --- /dev/null
 +++ b/src/components/manga/CatalogKeyForm.jsx
-@@ -0,0 +1,27 @@
-+import { useState } from "react";
-+import { readCatalogKey, saveCatalogKey } from "@/utils/catalogKey.mjs";
+@@ -0,0 +1,56 @@
++import { useEffect, useState } from "react";
++import {
++  hasSecureCatalogKeyStorage,
++  readCatalogKey,
++  saveCatalogKey,
++} from "@/utils/catalogKeyStore.js";
 +import { invalidateCache } from "@/hooks/useCachedResource";
 +
 +export default function CatalogKeyForm() {
-+  const [value, setValue] = useState(readCatalogKey);
++  const [value, setValue] = useState("");
++  const [ready, setReady] = useState(false);
++  const [busy, setBusy] = useState(false);
 +  const [message, setMessage] = useState("");
-+  const submit = (event) => {
++
++  useEffect(() => {
++    let alive = true;
++    readCatalogKey()
++      .then((key) => { if (alive) setValue(key); })
++      .catch(() => {})
++      .finally(() => { if (alive) setReady(true); });
++    return () => { alive = false; };
++  }, []);
++
++  const submit = async (event) => {
 +    event.preventDefault();
++    setBusy(true);
++    setMessage("");
 +    try {
-+      saveCatalogKey(value);
++      await saveCatalogKey(value);
 +      setMessage(value.trim() ? "Clé enregistrée sur cet appareil." : "Clé supprimée.");
 +      invalidateCache("home:manga-sections:v1");
-+    } catch (error) { setMessage(error.message); }
++    } catch (error) {
++      setMessage(error.message);
++    } finally {
++      setBusy(false);
++    }
 +  };
++
 +  return (
 +    <form onSubmit={submit} className="mt-4 flex w-full max-w-sm flex-col gap-2 text-left">
 +      <label htmlFor="catalog-key" className="text-sm text-text">Clé API du catalogue (facultative)</label>
-+      <input id="catalog-key" type="password" autoComplete="off" value={value}
++      <input id="catalog-key" type="password" autoComplete="off" value={value} disabled={!ready || busy}
 +        onChange={(event) => setValue(event.target.value)} placeholder="nk_…"
 +        className="rounded-md border border-border bg-surface px-3 py-2 text-text" />
-+      <p className="text-xs text-muted">Stockée localement. Une clé de catalogue ne donne pas accès à la lecture vidéo.</p>
-+      <button className="btn-ghost" type="submit">Enregistrer la clé</button>
++      <p className="text-xs text-muted">
++        {hasSecureCatalogKeyStorage
++          ? "Stockée dans le coffre sécurisé de l'appareil. Une clé de catalogue ne donne pas accès à la lecture vidéo."
++          : "Stockage sécurisé indisponible dans ce navigateur. Une clé de catalogue ne donne pas accès à la lecture vidéo."}
++      </p>
++      <button className="btn-ghost" type="submit" disabled={!ready || busy}>
++        {busy ? "Enregistrement…" : "Enregistrer la clé"}
++      </button>
 +      {message && <p role="status" className="text-xs text-muted">{message}</p>}
 +    </form>
 +  );
@@ -2902,11 +3388,81 @@ index c249e52..3600642 100644
              La détection reste une estimation locale et aucune information matérielle n'est envoyée.
            </p>
          </div>
+diff --git a/src/components/player/VideoPlayer.jsx b/src/components/player/VideoPlayer.jsx
+index 9f1a15c..9c906d7 100644
+--- a/src/components/player/VideoPlayer.jsx
++++ b/src/components/player/VideoPlayer.jsx
+@@ -100,6 +100,8 @@ export default function VideoPlayer({
+   providerRef.current = provider;
+   const volumeBoost = useSettingsStore((s) => s.volumeBoost);
+   const anime4kMode = useSettingsStore((s) => s.anime4kMode);
++  const anime4kRenderQuality = useSettingsStore((s) => s.anime4kRenderQuality);
++  const anime4kShowStats = useSettingsStore((s) => s.anime4kShowStats);
+   const advancedPlayerControls = useSettingsStore((s) => s.advancedPlayerControls);
+   const [pendingAnime4k, setPendingAnime4k] = useState(null);
+   const [anime4kRevision, setAnime4kRevision] = useState(0);
+@@ -612,13 +614,22 @@ export default function VideoPlayer({
+     if (!host || !art.video) return;
+ 
+     const handle = startAnime4k(art.video, host, anime4kMode, (err) => {
+-      // Retour à la lecture normale.
++      // Retour automatique à la lecture normale, sans relancer l'erreur à chaque source.
+       console.warn("[anime4k] désactivé :", err);
+-      try { art.notice.show = "Upscale Anime4K indisponible sur cette source"; } catch (_) {}
++      try { art.notice.show = "Anime4K indisponible : lecture normale"; } catch (_) {}
+       try { useSettingsStore.getState().setSetting("anime4kMode", "off"); } catch (_) {}
++    }, {
++      renderQuality: anime4kRenderQuality,
++      showStats: anime4kShowStats,
++      // Lus à chaque image : les curseurs de netteté, contraste et saturation n'exigent pas de
++      // reconstruire le pipeline GPU.
++      getTuning: () => {
++        const st = useSettingsStore.getState();
++        return { sharpness: st.anime4kSharpness, contrast: st.anime4kContrast, saturation: st.anime4kSaturation };
++      },
+     });
+     return () => handle.stop();
+-  }, [anime4kMode, anime4kRevision]);
++  }, [anime4kMode, anime4kRevision, anime4kRenderQuality, anime4kShowStats]);
+ 
+   // Suivie sur l'instance, pas dans un ref : en StrictMode, un ref partagé ferait croire à la
+   // seconde instance que la vidéo est déjà chargée.
 diff --git a/src/components/settings/PlaybackSection.jsx b/src/components/settings/PlaybackSection.jsx
-index 8d70d09..19a1834 100644
+index 8d70d09..c625442 100644
 --- a/src/components/settings/PlaybackSection.jsx
 +++ b/src/components/settings/PlaybackSection.jsx
-@@ -93,7 +93,7 @@ export default function PlaybackSection({ number }) {
+@@ -39,6 +39,17 @@ const ACHIEVEMENT_PLAYBACK_OPTIONS = [
+   { value: "full", label: "En grand" },
+ ];
+ 
++const ANIME4K_RENDER_OPTIONS = [
++  { value: "quality", label: "Qualité — plafond 4K" },
++  { value: "performance", label: "Performance — plafond 1080p" },
++];
++
++const ANIME4K_TUNING = [
++  { key: "anime4kSharpness", label: "Netteté" },
++  { key: "anime4kContrast", label: "Contraste" },
++  { key: "anime4kSaturation", label: "Saturation" },
++];
++
+ const ANIME4K_QUALITY_OPTIONS = [
+   { value: "max", label: "Maximale disponible" },
+   { value: "1080", label: "1080p" },
+@@ -52,6 +63,12 @@ export default function PlaybackSection({ number }) {
+   const prioritySource = useSettingsStore((s) => s.prioritySource);
+   const playbackQuality = useSettingsStore((s) => s.playbackQuality);
+   const anime4kQuality = useSettingsStore((s) => s.anime4kQuality);
++  const anime4kRenderQuality = useSettingsStore((s) => s.anime4kRenderQuality);
++  const anime4kShowStats = useSettingsStore((s) => s.anime4kShowStats);
++  const anime4kSharpness = useSettingsStore((s) => s.anime4kSharpness);
++  const anime4kContrast = useSettingsStore((s) => s.anime4kContrast);
++  const anime4kSaturation = useSettingsStore((s) => s.anime4kSaturation);
++  const anime4kValues = { anime4kSharpness, anime4kContrast, anime4kSaturation };
+   const autoSkip = useSettingsStore((s) => s.autoSkip);
+   const skipButtonEnabled = useSettingsStore((s) => s.skipButtonEnabled);
+   const autoSkipOpEd = useSettingsStore((s) => s.autoSkipOpEd);
+@@ -93,7 +110,7 @@ export default function PlaybackSection({ number }) {
          icon={Radio}
          label="Source prioritaire"
          description="Hébergeur essayé en premier lors de la lecture."
@@ -2915,7 +3471,7 @@ index 8d70d09..19a1834 100644
        >
          <Select
            title="Source prioritaire"
-@@ -129,7 +129,7 @@ export default function PlaybackSection({ number }) {
+@@ -129,7 +146,7 @@ export default function PlaybackSection({ number }) {
          icon={MonitorPlay}
          label="Qualité de lecture"
          description="Qualité maximale utilisée pendant le streaming."
@@ -2924,7 +3480,7 @@ index 8d70d09..19a1834 100644
        >
          <Select
            title="Qualité de lecture"
-@@ -146,7 +146,7 @@ export default function PlaybackSection({ number }) {
+@@ -146,7 +163,7 @@ export default function PlaybackSection({ number }) {
            icon={Sparkles}
            label="Qualité source Anime4K"
            description="Qualité vidéo utilisée comme source pour l'upscale Anime4K."
@@ -2933,6 +3489,108 @@ index 8d70d09..19a1834 100644
          >
            <Select
              title="Qualité source Anime4K"
+@@ -159,6 +176,59 @@ export default function PlaybackSection({ number }) {
+         </SettingRow>
+       )}
+ 
++      {!platform.isMobile && (
++        <SettingRow
++          icon={Sparkles}
++          label="Rendu Anime4K"
++          description="Plafond de résolution de la sortie et charge graphique."
++          details="« Performance » limite la sortie à 1080p et soulage le GPU. « Qualité » vise la 4K. Changer ce réglage redémarre le rendu. Netteté, contraste et saturation s'appliquent immédiatement."
++        >
++          <Select
++            title="Rendu Anime4K"
++            value={anime4kRenderQuality}
++            onValueChange={(v) => setSetting("anime4kRenderQuality", v)}
++            align="end"
++            className="min-w-[11rem]"
++            options={ANIME4K_RENDER_OPTIONS}
++          />
++        </SettingRow>
++      )}
++
++      {!platform.isMobile && ANIME4K_TUNING.map(({ key, label }) => (
++        <SettingRow
++          key={key}
++          icon={Sparkles}
++          label={`Anime4K — ${label.toLowerCase()}`}
++          description={`Réglage de l'image appliqué pendant l'upscale (${anime4kValues[key]} %).`}
++        >
++          <input
++            type="range"
++            min={0}
++            max={100}
++            step={1}
++            value={anime4kValues[key]}
++            aria-label={`Anime4K ${label.toLowerCase()}`}
++            onChange={(e) => setSetting(key, Number(e.target.value))}
++            className="w-40 accent-[var(--primary,currentColor)]"
++          />
++        </SettingRow>
++      ))}
++
++      {!platform.isMobile && (
++        <SettingRow
++          icon={Sparkles}
++          label="Compteur FPS Anime4K"
++          description="Affiche les images par seconde et la résolution de sortie pendant l'upscale."
++          inlineControl
++        >
++          <Toggle
++            label="Compteur FPS Anime4K"
++            checked={anime4kShowStats}
++            onChange={(v) => setSetting("anime4kShowStats", v)}
++          />
++        </SettingRow>
++      )}
++
+       {platform.isMobile && (
+         <SettingRow
+           icon={FastForward}
+diff --git a/src/hooks/useCachedResource.js b/src/hooks/useCachedResource.js
+index 6235307..03c4544 100644
+--- a/src/hooks/useCachedResource.js
++++ b/src/hooks/useCachedResource.js
+@@ -1,4 +1,5 @@
+ import { useEffect, useState } from "react";
++import { withTimeout } from "../lib/timeouts.mjs";
+ 
+ /** « Stale-while-revalidate », partagé entre les montages. */
+ const store = new Map();
+@@ -117,11 +118,11 @@ function removePersisted(prefix) {
+   }
+ }
+ 
+-function fetchShared(key, fetcher, { persist = false, fallback } = {}) {
++function fetchShared(key, fetcher, { persist = false, fallback, timeoutMs } = {}) {
+   if (inflight.has(key)) return inflight.get(key);
+   const generation = cacheGeneration;
+   const request = Promise.resolve()
+-    .then(fetcher)
++    .then(() => (timeoutMs ? withTimeout(fetcher, timeoutMs, key) : fetcher()))
+     .then((data) => {
+       if (generation === cacheGeneration) {
+         writeCache(key, data);
+@@ -199,7 +200,7 @@ export async function getOrFetch(key, fetcher, ttlMs = 5 * 60 * 1000, options =
+   const entry = store.get(key) || (persist ? readPersisted(key, persistentMaxAgeMs, options.trustPersisted === true) : null);
+   if (entry && !store.has(key)) store.set(key, entry);
+   if (entry && Date.now() - entry.ts < ttlMs) return entry.data;
+-  return fetchShared(key, fetcher, { persist, fallback: entry?.data });
++  return fetchShared(key, fetcher, { persist, fallback: entry?.data, timeoutMs: options.timeoutMs });
+ }
+ 
+ export function useCachedResource(key, fetcher, ttlMs = 5 * 60 * 1000, options = {}) {
+@@ -251,7 +252,7 @@ export function useCachedResource(key, fetcher, ttlMs = 5 * 60 * 1000, options =
+ 
+     const fresh = entry && Date.now() - entry.ts < ttlMs;
+     if (!fresh) {
+-      fetchShared(key, fetcher, { persist, fallback: entry?.data })
++      fetchShared(key, fetcher, { persist, fallback: entry?.data, timeoutMs: options.timeoutMs })
+         .then((d) => {
+           if (!alive) return;
+           setData(d);
 diff --git a/src/lib/hubAuth.js b/src/lib/hubAuth.js
 index d8f72fb..3360380 100644
 --- a/src/lib/hubAuth.js
@@ -2997,6 +3655,217 @@ index bf6caef..2303d04 100644
      detectSessionInUrl: false,
      storageKey: "nartya-auth",
      storage: sharedStorage,
+diff --git a/src/lib/timeouts.mjs b/src/lib/timeouts.mjs
+new file mode 100644
+index 0000000..2619070
+--- /dev/null
++++ b/src/lib/timeouts.mjs
+@@ -0,0 +1,22 @@
++/* global setTimeout, clearTimeout */
++/** Erreur levée quand une opération dépasse son délai. */
++export class TimeoutError extends Error {
++  constructor(label, ms) {
++    super(`${label} : délai dépassé (${Math.round(ms / 1000)} s)`);
++    this.name = "TimeoutError";
++    this.timeoutMs = ms;
++  }
++}
++
++/**
++ * Borne une opération asynchrone. `task` peut être une fonction ou une promesse. Le délai ne
++ * n'annule pas la requête sous-jacente : il rend seulement la main à l'interface.
++ */
++export function withTimeout(task, ms, label = "Opération") {
++  let timer = null;
++  const timeout = new Promise((_, reject) => {
++    timer = setTimeout(() => reject(new TimeoutError(label, ms)), ms);
++  });
++  const work = typeof task === "function" ? Promise.resolve().then(task) : Promise.resolve(task);
++  return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
++}
+diff --git a/src/pages/DiagnosticsPage.jsx b/src/pages/DiagnosticsPage.jsx
+new file mode 100644
+index 0000000..1393524
+--- /dev/null
++++ b/src/pages/DiagnosticsPage.jsx
+@@ -0,0 +1,177 @@
++import { useCallback, useEffect, useState } from "react";
++import { Link } from "react-router-dom";
++import { RefreshCw, Copy, Activity } from "lucide-react";
++import { toast } from "@/lib/toast";
++import { collectDiagnostics } from "@/utils/diagnostics";
++import { formatDiagnosticReport } from "@/utils/diagnosticsReport.mjs";
++
++const STATE_STYLES = {
++  ok: "text-emerald-400",
++  warn: "text-amber-400",
++  bad: "text-rose-400",
++  muted: "text-muted",
++};
++
++function Card({ title, state = "muted", children }) {
++  return (
++    <section className="rounded-lg border border-border bg-surface p-4">
++      <header className="mb-3 flex items-center gap-2">
++        <span className={`h-2 w-2 rounded-full bg-current ${STATE_STYLES[state]}`} aria-hidden="true" />
++        <h2 className="font-display text-lg">{title}</h2>
++      </header>
++      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">{children}</dl>
++    </section>
++  );
++}
++
++function Row({ label, value }) {
++  return (
++    <>
++      <dt className="text-muted">{label}</dt>
++      <dd className="break-words text-text">{value ?? "—"}</dd>
++    </>
++  );
++}
++
++function apiState(api) {
++  if (!api) return "muted";
++  if (!api.reachable) return "bad";
++  return api.status === 200 || typeof api.status === "string" ? "ok" : "warn";
++}
++
++function gpuState(gpu) {
++  if (!gpu) return "muted";
++  if (gpu.status === "recommended") return "ok";
++  if (gpu.status === "caution" || gpu.status === "poor") return "warn";
++  if (gpu.status === "unsupported") return "bad";
++  return "muted";
++}
++
++async function copyText(text) {
++  try {
++    await navigator.clipboard.writeText(text);
++    return true;
++  } catch {
++    // Repli pour les WebView qui refusent l'API presse-papiers.
++    const area = document.createElement("textarea");
++    area.value = text;
++    area.setAttribute("readonly", "");
++    area.style.position = "fixed";
++    area.style.opacity = "0";
++    document.body.appendChild(area);
++    area.select();
++    const ok = document.execCommand("copy");
++    area.remove();
++    return ok;
++  }
++}
++
++export default function DiagnosticsPage() {
++  const [snapshot, setSnapshot] = useState(null);
++  const [report, setReport] = useState("");
++  const [loading, setLoading] = useState(true);
++
++  const refresh = useCallback(async () => {
++    setLoading(true);
++    try {
++      const data = await collectDiagnostics();
++      setSnapshot(data);
++      setReport(formatDiagnosticReport(data));
++    } catch (error) {
++      setReport(`Diagnostic impossible : ${error?.message || "erreur inconnue"}`);
++    } finally {
++      setLoading(false);
++    }
++  }, []);
++
++  useEffect(() => {
++    refresh();
++  }, [refresh]);
++
++  const copyReport = async () => {
++    if (!report) return;
++    const ok = await copyText(report);
++    if (ok) toast.success("Rapport copié. Il ne contient aucun secret.");
++    else toast.error("Copie impossible : sélectionnez le texte du rapport.");
++  };
++
++  const { api, network, account, player, gpu, catalog, app } = snapshot || {};
++  const stats = player?.stats;
++
++  return (
++    <div className="mx-auto w-full max-w-4xl space-y-6 px-4 pb-24 pt-[calc(var(--safe-top)+1rem)] md:px-8 md:pt-8">
++      <header className="flex flex-wrap items-center justify-between gap-3">
++        <div>
++          <p className="eyebrow">Paramètres</p>
++          <h1 className="font-display text-3xl font-bold tracking-tight">Diagnostics</h1>
++          <p className="mt-1 text-sm text-muted">
++            État de l'API, de la connexion, du lecteur et du GPU. Aucun secret n'est affiché.
++          </p>
++        </div>
++        <div className="flex gap-2">
++          <button type="button" className="btn-ghost inline-flex items-center gap-2" onClick={refresh} disabled={loading}>
++            <RefreshCw size={15} className={loading ? "animate-spin" : ""} /> Actualiser
++          </button>
++          <button type="button" className="btn-shu inline-flex items-center gap-2" onClick={copyReport} disabled={!report}>
++            <Copy size={15} /> Copier le rapport
++          </button>
++        </div>
++      </header>
++
++      {loading && !snapshot ? (
++        <p role="status" className="text-sm text-muted">Analyse en cours…</p>
++      ) : (
++        <div className="grid gap-4 md:grid-cols-2">
++          <Card title="API" state={apiState(api)}>
++            <Row label="Joignable" value={api?.reachable ? "oui" : "non"} />
++            <Row label="Statut HTTP" value={api?.status} />
++            <Row label="Latence" value={api?.latencyMs != null ? `${api.latencyMs} ms` : null} />
++            {api?.error && <Row label="Erreur" value={api.error} />}
++          </Card>
++
++          <Card title="Connexion" state={network?.online && account?.connected ? "ok" : "warn"}>
++            <Row label="Réseau" value={network?.online ? "en ligne" : "hors ligne"} />
++            <Row label="Compte" value={account?.connected ? "connecté" : "non connecté"} />
++            <Row label="Application" value={app ? `${app.version} · ${app.platform}` : null} />
++          </Card>
++
++          <Card title="Lecteur Anime4K" state={player?.lastError ? "bad" : player?.anime4kMode !== "off" ? "ok" : "muted"}>
++            <Row label="Mode" value={player?.anime4kMode === "off" ? "désactivé" : player?.anime4kMode} />
++            <Row label="WebGPU" value={player?.anime4kSupported ? "disponible" : "indisponible"} />
++            <Row label="Rendu" value={player?.renderQuality} />
++            <Row label="Cadence" value={stats ? `${stats.presentedFps} im/s · source ${stats.sourceFps} im/s` : "aucune lecture Anime4K"} />
++            <Row label="Sortie" value={stats?.output} />
++            <Row label="Dernière erreur" value={player?.lastError || "aucune"} />
++          </Card>
++
++          <Card title="GPU" state={gpuState(gpu)}>
++            <Row label="Carte" value={gpu?.gpu} />
++            <Row label="Évaluation" value={gpu?.title} />
++            <Row label="Mémoire" value={gpu?.memoryGb ? `${gpu.memoryGb} Go` : null} />
++            <Row label="Processeur" value={gpu?.cpuCores ? `${gpu.cpuCores} cœurs` : null} />
++          </Card>
++
++          <Card title="Catalogue manga" state={catalog?.keyConfigured ? "ok" : "muted"}>
++            <Row label="Clé configurée" value={catalog?.keyConfigured ? "oui" : "non"} />
++            <Row label="Stockage sécurisé" value={catalog?.secureStorage ? "oui" : "non (navigateur)"} />
++          </Card>
++        </div>
++      )}
++
++      <section className="space-y-2">
++        <h2 className="font-display text-lg">Rapport à copier</h2>
++        <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-surface p-4 text-xs leading-relaxed text-text select-text">
++          {report || "—"}
++        </pre>
++        <p className="text-xs text-muted">
++          Le rapport est nettoyé avant affichage : jetons, clés, courriels, identifiants et paramètres d'URL sont masqués.
++        </p>
++      </section>
++
++      <p className="flex items-center gap-2 text-xs text-muted">
++        <Activity size={13} aria-hidden="true" />
++        <Link to="/settings" className="underline-offset-4 hover:underline">Retour aux réglages</Link>
++      </p>
++    </div>
++  );
++}
 diff --git a/src/pages/FAQPage.jsx b/src/pages/FAQPage.jsx
 index 7d63e39..d98a5b1 100644
 --- a/src/pages/FAQPage.jsx
@@ -3069,14 +3938,15 @@ index 6ef7dbb..0f87c35 100644
        </div>
  
 diff --git a/src/pages/MangaHomePage.jsx b/src/pages/MangaHomePage.jsx
-index 6336e26..4cfccc0 100644
+index 6336e26..3a06b8c 100644
 --- a/src/pages/MangaHomePage.jsx
 +++ b/src/pages/MangaHomePage.jsx
-@@ -1,19 +1,21 @@
+@@ -1,19 +1,27 @@
 -import { getMangaHomeSections } from "@/api/animeApi";
 +import CatalogKeyForm from "@/components/manga/CatalogKeyForm";
 +import { Link } from "react-router-dom";
 +import { getMangaHomeSections, getMangaLoadError } from "@/api/animeApi";
++import { MANGA_LOAD_BUDGET_MS } from "@/utils/mangaErrors.mjs";
  import { Fox } from "@/components/brand/NartyaMark";
 -import { useCachedResource } from "@/hooks/useCachedResource";
 +import { invalidateCache, useCachedResource } from "@/hooks/useCachedResource";
@@ -3094,11 +3964,16 @@ index 6336e26..4cfccc0 100644
      getMangaHomeSections,
 -    10 * 60 * 1000
 +    10 * 60 * 1000,
-+    { persist: true, persistentMaxAgeMs: 7 * 24 * 60 * 60 * 1000 }
++    {
++      persist: true,
++      persistentMaxAgeMs: 7 * 24 * 60 * 60 * 1000,
++      // Au-delà, l'erreur (avec « Réessayer ») remplace le chargement : jamais de spinner infini.
++      timeoutMs: MANGA_LOAD_BUDGET_MS + 5_000,
++    }
    );
  
    if (error && !data) {
-@@ -23,8 +25,15 @@ export default function MangaHomePage() {
+@@ -23,8 +31,15 @@ export default function MangaHomePage() {
            <Fox className="mb-5 h-20 w-20 text-primary opacity-90" />
            <p className="font-display text-2xl">Impossible de charger les mangas</p>
            <p className="mt-2 max-w-sm text-sm text-muted">
@@ -3115,7 +3990,7 @@ index 6336e26..4cfccc0 100644
          </div>
        </div>
      );
-@@ -57,13 +66,11 @@ export default function MangaHomePage() {
+@@ -57,13 +72,11 @@ export default function MangaHomePage() {
          {latest && <LatestChapters title={latest.title} items={latest.items} />}
          {trending && <TopTenRow title={trending.title} items={trending.items} openScans />}
          <FavoriteGenresRows media="manga" />
@@ -3131,7 +4006,7 @@ index 6336e26..4cfccc0 100644
      </div>
    );
 diff --git a/src/pages/ProfilePage.jsx b/src/pages/ProfilePage.jsx
-index b8ba9d0..133b6c8 100644
+index b8ba9d0..23def74 100644
 --- a/src/pages/ProfilePage.jsx
 +++ b/src/pages/ProfilePage.jsx
 @@ -1,5 +1,7 @@
@@ -3143,7 +4018,17 @@ index b8ba9d0..133b6c8 100644
  import { profileArt } from "@/lib/profileArt";
  import { toast } from "@/lib/toast";
  import { useAuthStore } from "@/stores/useAuthStore";
-@@ -33,6 +35,8 @@ function useShareProfile(user) {
+@@ -22,6 +24,9 @@ import ShareCard from "@/components/profile/ShareCard";
+ import ProfileEditModal from "@/components/profile/ProfileEditModal";
+ import { SITE_URL } from "@/config/instance";
+ 
++// Chaque bloc du profil se résout ou affiche une erreur, jamais un chargement sans fin.
++const PROFILE_RESOURCE_OPTIONS = { timeoutMs: 15_000 };
++
+ function useShareProfile(user) {
+   return () => {
+     if (!user?.handle) return;
+@@ -33,6 +38,8 @@ function useShareProfile(user) {
  }
  
  function AnimeProfile() {
@@ -3152,7 +4037,46 @@ index b8ba9d0..133b6c8 100644
    const user = useAuthStore((s) => s.user);
    const refreshAvatar = useAuthStore((s) => s.refreshAvatarFromDiscord);
    const [editing, setEditing] = useState(false);
-@@ -93,6 +97,7 @@ function AnimeProfile() {
+@@ -43,28 +50,33 @@ function AnimeProfile() {
+   const { data: stats } = useCachedResource(
+     userId ? `profile:stats:${userId}` : null,
+     getUserStats,
+-    profileTtl
++    profileTtl,
++    PROFILE_RESOURCE_OPTIONS
+   );
+   const { data: favorites } = useCachedResource(
+     userId ? `profile:favorites:${userId}` : null,
+     () => getPublicFavorites(userId),
+-    profileTtl
++    profileTtl,
++    PROFILE_RESOURCE_OPTIONS
+   );
+   const { data: activity } = useCachedResource(
+     userId ? `profile:activity:${userId}` : null,
+     () => getPublicActivity(userId, 15),
+-    profileTtl
++    profileTtl,
++    PROFILE_RESOURCE_OPTIONS
+   );
+   const { data: friends } = useCachedResource(
+     userId ? `profile:friends:${userId}` : null,
+     () => getPublicFriends(userId),
+-    profileTtl
++    profileTtl,
++    PROFILE_RESOURCE_OPTIONS
+   );
+   // Ces compteurs bougent lentement.
+   const { data: extra } = useCachedResource(
+     userId ? `profile:extra:${userId}` : null,
+     getProfileExtraStats,
+-    5 * 60 * 1000
++    5 * 60 * 1000,
++    PROFILE_RESOURCE_OPTIONS
+   );
+ 
+   const closeEditor = () => {
+@@ -93,6 +105,7 @@ function AnimeProfile() {
        activity={activity}
        friends={friends}
        isSelf
@@ -3160,7 +4084,7 @@ index b8ba9d0..133b6c8 100644
        onAvatarError={refreshAvatar}
        actions={
          <>
-@@ -103,6 +108,13 @@ function AnimeProfile() {
+@@ -103,6 +116,13 @@ function AnimeProfile() {
            >
              <Pencil size={14} /> Éditer
            </button>
@@ -3188,7 +4112,7 @@ index 4e2b114..508cd5a 100644
            {committedSearch && (
              <p className="mb-7 text-center text-xs text-muted">
 diff --git a/src/pages/SettingsPage.jsx b/src/pages/SettingsPage.jsx
-index bede534..7b6c456 100644
+index bede534..cf15f07 100644
 --- a/src/pages/SettingsPage.jsx
 +++ b/src/pages/SettingsPage.jsx
 @@ -1,3 +1,4 @@
@@ -3196,7 +4120,25 @@ index bede534..7b6c456 100644
  import { useProfilesStore } from "@/stores/useProfilesStore";
  import {
    Settings as SettingsIcon,
-@@ -114,7 +115,7 @@ export default function SettingsPage() {
+@@ -13,7 +14,9 @@ import {
+   KeyRound,
+   ListChecks,
+   Heart,
++  Activity,
+ } from "lucide-react";
++import { Link } from "react-router-dom";
+ import { useSettingsStore } from "@/stores/useSettingsStore";
+ import { useAuthStore } from "@/stores/useAuthStore";
+ import { getLanguageLabel } from "@/components/ui/Flag";
+@@ -65,6 +68,7 @@ export default function SettingsPage() {
+     isDesktop && { id: "privacy", label: "Confidentialité", icon: ShieldCheck },
+     session && { id: "backup", label: "Sauvegarde", icon: DatabaseBackup },
+     hasAccount && { id: "api-keys", label: "Clés d'API", icon: KeyRound },
++    { id: "diagnostics", label: "Diagnostics", icon: Activity },
+   ].filter(Boolean);
+   const sectionNumber = (id) =>
+     String(navigationItems.findIndex((item) => item.id === id) + 1).padStart(2, "0");
+@@ -114,7 +118,7 @@ export default function SettingsPage() {
              <div className="hidden items-center gap-3 md:flex">
                <SettingsIcon size={15} className="text-primary" />
                <span className="text-[0.62rem] font-bold uppercase tracking-[0.25em] text-primary">
@@ -3205,7 +4147,7 @@ index bede534..7b6c456 100644
                </span>
                <span className="h-px w-14 bg-primary/40" />
              </div>
-@@ -193,7 +194,7 @@ export default function SettingsPage() {
+@@ -193,7 +197,7 @@ export default function SettingsPage() {
            number={sectionNumber("notifications")}
            eyebrow="Alertes"
            title="Notifications"
@@ -3214,14 +4156,30 @@ index bede534..7b6c456 100644
          >
            <SettingRow
              icon={BellRing}
-@@ -250,6 +251,7 @@ export default function SettingsPage() {
-         {session && <BackupSection number={sectionNumber("backup")} />}
+@@ -251,6 +255,23 @@ export default function SettingsPage() {
  
          {hasAccount && <ApiKeysSection number={sectionNumber("api-keys")} />}
-+        <CatalogKeyForm />
  
++        <Section
++          id="diagnostics"
++          number={sectionNumber("diagnostics")}
++          eyebrow="Support"
++          title="Diagnostics"
++          description="État de l'API, de la connexion, du lecteur et du GPU. Le rapport copié ne contient aucun secret."
++        >
++          <SettingRow
++            icon={Activity}
++            label="Ouvrir le diagnostic"
++            description="Vérifie chaque composant et copie un rapport prêt à joindre à une demande d'assistance."
++          >
++            <Link className="btn-ghost" to="/settings/diagnostics">Ouvrir</Link>
++          </SettingRow>
++        </Section>
++        <CatalogKeyForm />
++
          <div className="flex justify-stretch border-t border-border/60 pt-4 md:justify-end md:pt-5">
            <button
+             onClick={reset}
 diff --git a/src/platform/capacitor.js b/src/platform/capacitor.js
 index 366b63b..9e7f06d 100644
 --- a/src/platform/capacitor.js
@@ -3309,10 +4267,35 @@ index 5a56a9f..499a648 100644
      connect: (clientId) => invoke("discord_connect", { clientId: String(clientId) }),
      setPresence: (params) => invoke("discord_set_presence", { params }),
 diff --git a/src/stores/useAuthStore.js b/src/stores/useAuthStore.js
-index 3899677..a52de7d 100644
+index 3899677..f5d1fec 100644
 --- a/src/stores/useAuthStore.js
 +++ b/src/stores/useAuthStore.js
-@@ -194,10 +194,6 @@ export const useAuthStore = create((set, get) => ({
+@@ -6,6 +6,7 @@ import { countPasswordLeaks } from "@/lib/passwordSafety";
+ import { platform } from "@/platform";
+ import { forgetRememberedProfile } from "@/lib/profileSession";
+ import { postFn } from "@/api/animeApi";
++import { withTimeout } from "@/lib/timeouts.mjs";
+ import {
+   classifySession,
+   shouldKeepSessionOnInitialSignedOut,
+@@ -38,6 +39,16 @@ async function readSharedSessionFile() {
+   return null;
+ }
+ 
++const SIGN_OUT_TIMEOUT_MS = 6_000;
++
++/** Retire la session du miroir localStorage et du fichier partagé, sans attendre le réseau. */
++async function clearLocalSession() {
++  try { localStorage.removeItem("nartya-auth"); } catch (_) {}
++  try {
++    await withTimeout(() => platform.session?.remove?.("nartya-auth"), 2_000, "Session locale");
++  } catch (_) {}
++}
++
+ function readableOAuthError(value) {
+   if (!value) return "La liaison avec Discord a échoué.";
+   const withSpaces = String(value).replace(/\+/g, " ");
+@@ -194,10 +205,6 @@ export const useAuthStore = create((set, get) => ({
  
      set({ user: { ...data, avatar: patch.avatar ?? data.avatar } });
  
@@ -3323,8 +4306,52 @@ index 3899677..a52de7d 100644
  
      if (Object.keys(patch).length) {
        supabase
+@@ -549,13 +556,22 @@ export const useAuthStore = create((set, get) => ({
+   },
+ 
+   signOut: async () => {
+-    // Libère le créneau d'appareil (best-effort).
+-    try {
++    // Les appels réseau sont bornés : un serveur muet ne doit jamais bloquer la déconnexion.
++    // Portée locale : le scope global révoquerait les sessions des autres appareils.
++    const releaseSlot = withTimeout(async () => {
+       const { releaseDeviceSlot } = await import("@/api/devices");
+       await releaseDeviceSlot();
+-    } catch (_) {}
+-    // Scope local : le scope global par défaut révoquerait les sessions des autres appareils.
+-    await supabase.auth.signOut({ scope: "local" });
++    }, SIGN_OUT_TIMEOUT_MS, "Libération de l'appareil").catch(() => {});
++    const serverLogout = withTimeout(
++      () => supabase.auth.signOut({ scope: "local" }),
++      SIGN_OUT_TIMEOUT_MS,
++      "Déconnexion"
++    ).catch((error) => {
++      console.warn("[auth] déconnexion serveur ignorée :", error?.message || error);
++    });
++    await Promise.all([releaseSlot, serverLogout]);
++    // Dans tous les cas, la session locale est retirée, même si le serveur n'a pas répondu.
++    await clearLocalSession();
+     // La prochaine connexion redemande « Qui est là ? ».
+     forgetRememberedProfile();
+     set({
+diff --git a/src/stores/useSettingsStore.js b/src/stores/useSettingsStore.js
+index 459b695..57b4d6e 100644
+--- a/src/stores/useSettingsStore.js
++++ b/src/stores/useSettingsStore.js
+@@ -25,6 +25,11 @@ const DEFAULTS = {
+   anime4kMode: "off", // "off" | "a" | "b" | "c" | "aa" | "bb" | "ca"
+   anime4kQuality: "max", // qualité source verrouillée sous Anime4K
+   anime4kWarningAcknowledged: false, // avertissement matériel déjà confirmé
++  anime4kSharpness: 50, // netteté, 0 à 100 (50 = rendu historique)
++  anime4kContrast: 50, // contraste, 0 à 100
++  anime4kSaturation: 50, // saturation, 0 à 100
++  anime4kRenderQuality: "quality", // "quality" (plafond 4K) | "performance" (plafond 1080p)
++  anime4kShowStats: true, // compteur FPS sur la vidéo
+   releaseNotifications: true, // notif système à la sortie d'un épisode d'un anime suivi
+   liteMode: false,
+   advancedPlayerControls: false, // affiche le sélecteur d'hébergeur
 diff --git a/src/utils/anime4k.js b/src/utils/anime4k.js
-index cf31b18..6db8c61 100644
+index cf31b18..f5c9da6 100644
 --- a/src/utils/anime4k.js
 +++ b/src/utils/anime4k.js
 @@ -92,8 +92,8 @@ export async function assessAnime4kCapability({ mode = "a", sourceWidth = 0, sou
@@ -3338,12 +4365,51 @@ index cf31b18..6db8c61 100644
    };
  
    if (system.hardwareAccelerationDisabled) {
-@@ -217,6 +217,24 @@ fn frag_main(@location(0) uv : vec2f) -> @location(0) vec4f {
+@@ -178,9 +178,24 @@ export async function assessAnime4kCapability({ mode = "a", sourceWidth = 0, sou
+ // la source, et au-delà de ×2 les sous-titres incrustés bavent.
+ const SCALE = 2;
+ 
+-// Au-delà de la 4K, le coût GPU explose sans gain visible.
+-const MAX_OUT_W = 3840;
+-const MAX_OUT_H = 2160;
++export {
++  ANIME4K_TUNING_DEFAULTS,
++  ANIME4K_RENDER_QUALITIES,
++  DEFAULT_ANIME4K_RENDER_QUALITY,
++  tuningToShaderParams,
++} from "@/utils/anime4kTuning.mjs";
++import {
++  ANIME4K_RENDER_QUALITIES,
++  ANIME4K_TUNING_DEFAULTS,
++  DEFAULT_ANIME4K_RENDER_QUALITY,
++  tuningToShaderParams,
++} from "@/utils/anime4kTuning.mjs";
++
++// Dernière erreur et dernières statistiques, lues par la page de diagnostics.
++let lastError = "";
++let lastStats = null;
++export const getAnime4kLastError = () => lastError;
++export const getAnime4kStats = () => lastStats;
+ 
+ // Sans frame rendue pendant ce délai en lecture, le rendu est considéré comme bloqué. Large
+ // devant les 42 ms d'une frame à 24 im/s.
+@@ -217,6 +232,35 @@ fn frag_main(@location(0) uv : vec2f) -> @location(0) vec4f {
  }
  `;
  
 +// Traitement final indépendant de la chaîne Anime4K. Les sous-titres restent au-dessus du canvas.
++// Netteté, contraste et saturation viennent d'un uniform : les modifier ne reconstruit rien.
 +const POST_WGSL = BLIT_WGSL.replace(
++  "@group(0) @binding(1) var tex : texture_2d<f32>;",
++  `@group(0) @binding(1) var tex : texture_2d<f32>;
++struct Params {
++  sharpness : f32,
++  contrast : f32,
++  saturation : f32,
++  pad : f32,
++}
++@group(0) @binding(2) var<uniform> params : Params;`
++).replace(
 +  "return textureSampleBaseClampToEdge(tex, texSampler, uv);",
 +  `let px = 1.0 / vec2f(textureDimensions(tex));
 +  let center = textureSampleBaseClampToEdge(tex, texSampler, uv).rgb;
@@ -3353,25 +4419,53 @@ index cf31b18..6db8c61 100644
 +    textureSampleBaseClampToEdge(tex, texSampler, uv + vec2f(0.0, px.y)).rgb +
 +    textureSampleBaseClampToEdge(tex, texSampler, uv - vec2f(0.0, px.y)).rgb
 +  ) * 0.25;
-+  let sharp = center + 0.18 * (center - neighbors);
++  let sharp = center + params.sharpness * (center - neighbors);
 +  let luma = dot(sharp, vec3f(0.2126, 0.7152, 0.0722));
-+  let saturated = mix(vec3f(luma), sharp, 1.06);
-+  let contrast = (saturated - vec3f(0.5)) * 1.03 + vec3f(0.5);
++  let saturated = mix(vec3f(luma), sharp, params.saturation);
++  let contrast = (saturated - vec3f(0.5)) * params.contrast + vec3f(0.5);
 +  return vec4f(clamp(contrast, vec3f(0.0), vec3f(1.0)), 1.0);`
 +);
 +
  // Un seul GPUDevice : en redemander un à chaque bascule de mode fuit.
  let devicePromise = null;
  function getDevice() {
-@@ -253,6 +271,7 @@ export function startAnime4k(video, host, mode, onError) {
+@@ -249,10 +293,15 @@ function getDevice() {
+  * @param {(err: Error) => void} [onError] échec irrécupérable
+  * @returns {{ stop: () => void }}
+  */
+-export function startAnime4k(video, host, mode, onError) {
++export function startAnime4k(video, host, mode, onError, options = {}) {
    const preset = MODES[mode] || MODES.a;
++  const limits = ANIME4K_RENDER_QUALITIES[options.renderQuality] || ANIME4K_RENDER_QUALITIES.quality;
++  const readTuning = options.getTuning || (() => ANIME4K_TUNING_DEFAULTS);
    let stopped = false;
    let raf = null;
 +  let displayRaf = null;
++  const stats = { presented: 0, source: 0, from: performance.now() };
++  let badge = null;
  
    // z-index 12 : au-dessus de la vidéo (10) et du poster (11), sous les sous-titres (20).
    // `object-fit: contain` reproduit le letterboxing.
-@@ -285,6 +304,7 @@ export function startAnime4k(video, host, mode, onError) {
+@@ -263,6 +312,18 @@ export function startAnime4k(video, host, mode, onError) {
+     "z-index:12;pointer-events:none;background:transparent";
+   host.appendChild(canvas);
+ 
++  // Compteur discret : images présentées par seconde, cadence source et sortie.
++  if (options.showStats !== false) {
++    badge = document.createElement("div");
++    badge.className = "nartya-anime4k-fps";
++    badge.style.cssText =
++      "position:absolute;top:8px;left:8px;z-index:13;pointer-events:none;" +
++      "font:12px/1.3 ui-monospace,Consolas,monospace;color:#fff;" +
++      "background:rgba(0,0,0,.6);padding:2px 6px;border-radius:4px";
++    badge.textContent = "Anime4K · initialisation…";
++    host.appendChild(badge);
++  }
++
+   let restoreErrorHandler = null;
+   let removeSeekHandlers = null;
+   let releaseGpuResources = null;
+@@ -285,17 +346,21 @@ export function startAnime4k(video, host, mode, onError) {
      if (raf != null && video.cancelVideoFrameCallback) {
        try { video.cancelVideoFrameCallback(raf); } catch (_) {}
      }
@@ -3379,34 +4473,89 @@ index cf31b18..6db8c61 100644
      removeSeekHandlers?.();
      restoreErrorHandler?.();
      releaseGpuResources?.();
-@@ -353,10 +373,11 @@ export function startAnime4k(video, host, mode, onError) {
+     releaseGpuResources = null;
+     delete window.__anime4kDebug;
+     canvas.remove();
++    badge?.remove();
++    lastStats = null;
+     showVideo();
+   };
+ 
+   // Défini ici : le gestionnaire d'erreurs WebGPU peut se déclencher avant la fin du corps.
+   const fail = (e) => {
++    lastError = e?.message || String(e);
+     cleanup();
+     onError?.(e);
+   };
+@@ -309,6 +374,7 @@ export function startAnime4k(video, host, mode, onError) {
+       device = dev;
+       if (!PresetCtor) throw new Error(`Mode Anime4K inconnu : ${preset.export}`);
+     } catch (e) {
++      lastError = e?.message || String(e);
+       cleanup();
+       onError?.(e);
+       return;
+@@ -353,10 +419,29 @@ export function startAnime4k(video, host, mode, onError) {
      });
      const shader = device.createShaderModule({ code: BLIT_WGSL });
      const layout = device.createPipelineLayout({ bindGroupLayouts: [bindGroupLayout] });
 +    const postShader = device.createShaderModule({ code: POST_WGSL });
++    const postBindGroupLayout = device.createBindGroupLayout({
++      entries: [
++        { binding: 0, visibility: GPUShaderStage.FRAGMENT, sampler: {} },
++        { binding: 1, visibility: GPUShaderStage.FRAGMENT, texture: {} },
++        { binding: 2, visibility: GPUShaderStage.FRAGMENT, buffer: { type: "uniform" } },
++      ],
++    });
++    const postLayout = device.createPipelineLayout({ bindGroupLayouts: [postBindGroupLayout] });
++    const paramsBuffer = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
++    let appliedParams = "";
++    // Réécrit l'uniform seulement quand un curseur a bougé.
++    const syncParams = () => {
++      const p = tuningToShaderParams(readTuning());
++      const key = `${p.sharpness}|${p.contrast}|${p.saturation}`;
++      if (key === appliedParams) return;
++      appliedParams = key;
++      device.queue.writeBuffer(paramsBuffer, 0, new Float32Array([p.sharpness, p.contrast, p.saturation, 0]));
++    };
      const blitPipeline = device.createRenderPipeline({
-       layout,
+-      layout,
 -      vertex: { module: shader, entryPoint: "vert_main" },
 -      fragment: { module: shader, entryPoint: "frag_main", targets: [{ format }] },
++      layout: postLayout,
 +      vertex: { module: postShader, entryPoint: "vert_main" },
 +      fragment: { module: postShader, entryPoint: "frag_main", targets: [{ format }] },
        primitive: { topology: "triangle-list" },
      });
      // Ramène la frame à la résolution de référence de la chaîne.
-@@ -459,8 +480,10 @@ export function startAnime4k(video, host, mode, onError) {
+@@ -383,7 +468,7 @@ export function startAnime4k(video, host, mode, onError) {
+ 
+     // Le natif doublé, indépendamment de la taille d'affichage : le compositeur fait le reste.
+     const computeTarget = () => {
+-      const fits = baseW * SCALE <= MAX_OUT_W && baseH * SCALE <= MAX_OUT_H;
++      const fits = baseW * SCALE <= limits.maxWidth && baseH * SCALE <= limits.maxHeight;
+       const scale = fits ? SCALE : 1;
+       return { width: baseW * scale, height: baseH * scale };
+     };
+@@ -459,19 +544,23 @@ export function startAnime4k(video, host, mode, onError) {
        ];
  
        const outputTexture = pipelines[pipelines.length - 1].getOutputTexture();
 -      canvas.width = outputTexture.width;
 -      canvas.height = outputTexture.height;
 +      // Sortie UHD dans la limite 3840 × 2160, en conservant le format de la source.
-+      const displayScale = Math.min(MAX_OUT_W / baseW, MAX_OUT_H / baseH);
++      const displayScale = Math.min(limits.maxWidth / baseW, limits.maxHeight / baseH);
 +      canvas.width = Math.max(1, Math.round(baseW * displayScale));
 +      canvas.height = Math.max(1, Math.round(baseH * displayScale));
        bindGroup = device.createBindGroup({
-         layout: bindGroupLayout,
+-        layout: bindGroupLayout,
++        layout: postBindGroupLayout,
          entries: [
-@@ -471,7 +494,8 @@ export function startAnime4k(video, host, mode, onError) {
+           { binding: 0, resource: sampler },
+           { binding: 1, resource: outputTexture.createView() },
++          { binding: 2, resource: { buffer: paramsBuffer } },
+         ],
+       });
      };
  
      // Hors de la boucle, pour repeindre une vidéo en pause après une reconstruction.
@@ -3416,7 +4565,7 @@ index cf31b18..6db8c61 100644
        device.queue.copyExternalImageToTexture(
          { source: video },
          { texture: sourceTexture },
-@@ -495,6 +519,11 @@ export function startAnime4k(video, host, mode, onError) {
+@@ -495,6 +584,11 @@ export function startAnime4k(video, host, mode, onError) {
        normalizePass.end();
  
        pipelines.forEach((p) => p.pass(encoder));
@@ -3428,20 +4577,43 @@ index cf31b18..6db8c61 100644
        const pass = encoder.beginRenderPass({
          colorAttachments: [
            {
-@@ -522,6 +551,33 @@ export function startAnime4k(video, host, mode, onError) {
+@@ -522,11 +616,63 @@ export function startAnime4k(video, host, mode, onError) {
        return;
      }
  
 +    // Présente la dernière image traitée au maximum à 60 Hz. Les images entre deux
 +    // frames source sont répétées ; aucune interpolation de mouvement n'est appliquée.
 +    let lastDisplayAt = 0;
++    const publishStats = (now) => {
++      const elapsed = (now - stats.from) / 1000;
++      if (elapsed < 1) return;
++      const presentedFps = Math.round(stats.presented / elapsed);
++      const sourceFps = Math.round(stats.source / elapsed);
++      lastStats = {
++        presentedFps,
++        sourceFps,
++        output: `${canvas.width}×${canvas.height}`,
++        mode: preset.export,
++        renderQuality: options.renderQuality || DEFAULT_ANIME4K_RENDER_QUALITY,
++      };
++      if (badge) {
++        badge.textContent = `Anime4K ${presentedFps} fps · source ${sourceFps} fps · ${canvas.width}×${canvas.height}`;
++      }
++      options.onStats?.(lastStats);
++      stats.presented = 0;
++      stats.source = 0;
++      stats.from = now;
++    };
++
 +    const present = (now) => {
 +      if (stopped) return;
 +      displayRaf = requestAnimationFrame(present);
++      publishStats(now);
 +      if (video.seeking || !bindGroup || (!pendingFrame && (video.paused || !videoHidden)) ||
 +          now - lastDisplayAt < 1000 / 60 - 0.5) return;
 +      lastDisplayAt = now;
 +      try {
++        syncParams();
 +        const encoder = device.createCommandEncoder();
 +        const pass = encoder.beginRenderPass({
 +          colorAttachments: [{ view: context.getCurrentTexture().createView(),
@@ -3453,6 +4625,7 @@ index cf31b18..6db8c61 100644
 +        pass.end();
 +        device.queue.submit([encoder.finish()]);
 +        pendingFrame = false;
++        stats.presented += 1;
 +        canvas.style.opacity = "1";
 +        hideVideo();
 +      } catch (e) { fail(e); }
@@ -3462,7 +4635,13 @@ index cf31b18..6db8c61 100644
      let lastFrameAt = performance.now();
  
      const frame = (_now, metadata) => {
-@@ -537,7 +593,7 @@ export function startAnime4k(video, host, mode, onError) {
+       if (stopped) return;
+       raf = null;
++      stats.source += 1;
+       lastFrameAt = performance.now();
+       try {
+         // `video.videoWidth` est en retard de quelques frames sur un changement de variante.
+@@ -537,7 +683,7 @@ export function startAnime4k(video, host, mode, onError) {
            // La référence ne fait que monter : une redescente ABR est absorbée par la normalisation.
            if (fw > baseW || fh > baseH) build(Math.max(fw, baseW), Math.max(fh, baseH));
          }
@@ -3471,23 +4650,462 @@ index cf31b18..6db8c61 100644
        } catch (e) {
          // SecurityError si la vidéo est « tainted » (cross-origin sans CORS) : irrécupérable.
          fail(e);
+diff --git a/src/utils/anime4kTuning.mjs b/src/utils/anime4kTuning.mjs
+new file mode 100644
+index 0000000..139b8c4
+--- /dev/null
++++ b/src/utils/anime4kTuning.mjs
+@@ -0,0 +1,31 @@
++/** Réglages Anime4K sans dépendance au navigateur : testables sous Node. */
++
++// Réglages de l'image, en pourcentage. Les valeurs par défaut reproduisent le rendu historique
++// (netteté 0,18 ; contraste 1,03 ; saturation 1,06).
++export const ANIME4K_TUNING_DEFAULTS = Object.freeze({ sharpness: 50, contrast: 50, saturation: 50 });
++
++// Plafonds de sortie. « Performance » limite la charge GPU à 1080p ; « Qualité » vise la 4K.
++export const ANIME4K_RENDER_QUALITIES = Object.freeze({
++  performance: { label: "Performance — plafond 1080p", maxWidth: 1920, maxHeight: 1080 },
++  quality: { label: "Qualité — plafond 4K", maxWidth: 3840, maxHeight: 2160 },
++});
++export const DEFAULT_ANIME4K_RENDER_QUALITY = "quality";
++
++const clampPercent = (value, fallback) => {
++  // `Number(null)` vaut 0 : une valeur absente doit garder la valeur par défaut.
++  if (value === null || value === undefined || value === "") return fallback;
++  const n = Number(value);
++  return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : fallback;
++};
++
++/** Traduit les curseurs (0–100) en coefficients du shader. Fonction pure, testée. */
++export function tuningToShaderParams(tuning = {}) {
++  const sharpness = clampPercent(tuning.sharpness, ANIME4K_TUNING_DEFAULTS.sharpness);
++  const contrast = clampPercent(tuning.contrast, ANIME4K_TUNING_DEFAULTS.contrast);
++  const saturation = clampPercent(tuning.saturation, ANIME4K_TUNING_DEFAULTS.saturation);
++  return {
++    sharpness: (sharpness / 100) * 0.36,
++    contrast: 0.97 + (contrast / 100) * 0.12,
++    saturation: 0.94 + (saturation / 100) * 0.24,
++  };
++}
 diff --git a/src/utils/catalogKey.mjs b/src/utils/catalogKey.mjs
 new file mode 100644
-index 0000000..2d250f9
+index 0000000..212b881
 --- /dev/null
 +++ b/src/utils/catalogKey.mjs
-@@ -0,0 +1,12 @@
-+const KEY = "z4-anime:catalog-api-key";
+@@ -0,0 +1,84 @@
++/**
++ * Clé API du catalogue manga. Elle est stockée dans le coffre du système (Credential Manager
++ * sous Windows, Android Keystore sous Android). L'ancien emplacement `localStorage` est migré
++ * puis effacé, sans perte : il n'est retiré qu'une fois la copie sécurisée relue.
++ *
++ * Logique pure : les stockages sont injectés, ce qui permet de la tester sans navigateur.
++ */
 +
-+export function readCatalogKey() {
-+  try { return localStorage.getItem(KEY) || ""; } catch { return ""; }
++export const CATALOG_KEY_LEGACY_STORAGE = "z4-anime:catalog-api-key";
++
++const KEY_PATTERN = /^nk_[A-Za-z0-9_-]+$/;
++
++export function validateCatalogKey(value) {
++  const key = String(value ?? "").trim();
++  if (key && !KEY_PATTERN.test(key)) throw new Error("La clé doit commencer par nk_.");
++  return key;
 +}
 +
-+export function saveCatalogKey(value) {
-+  const key = value.trim();
-+  if (key && !/^nk_[A-Za-z0-9_-]+$/.test(key)) throw new Error("La clé doit commencer par nk_.");
-+  if (key) localStorage.setItem(KEY, key);
-+  else localStorage.removeItem(KEY);
++/**
++ * @param {object} deps
++ * @param {null | { get(): Promise<string|null>, set(v: string): Promise<void>, remove(): Promise<void> }} deps.secure
++ *   coffre du système, `null` hors application native (navigateur de développement)
++ * @param {{ get(): string|null, remove(): void, set(v: string): void }} deps.legacy
++ *   ancien emplacement localStorage
++ */
++export function createCatalogKeyService({ secure = null, legacy }) {
++  const readLegacy = () => {
++    try { return legacy.get() || ""; } catch { return ""; }
++  };
++  const removeLegacy = () => {
++    try { legacy.remove(); } catch { /* best-effort */ }
++  };
++
++  return {
++    /** Vrai si un coffre système est utilisé. */
++    hasSecureStorage: secure !== null,
++
++    async read() {
++      let stored = "";
++      if (secure) {
++        try { stored = (await secure.get()) || ""; } catch { stored = ""; }
++      }
++      const legacyKey = readLegacy();
++      if (stored) {
++        // Une copie sécurisée existe : l'ancienne n'a plus de raison d'être.
++        if (legacyKey) removeLegacy();
++        return stored;
++      }
++      if (!legacyKey) return "";
++      if (!secure) return legacyKey; // navigateur : pas de coffre disponible
++      try {
++        await secure.set(legacyKey);
++        if ((await secure.get()) !== legacyKey) throw new Error("Relecture différente");
++        removeLegacy();
++        return legacyKey;
++      } catch {
++        // Migration impossible (coffre verrouillé) : la clé reste lisible, rien n'est perdu.
++        return legacyKey;
++      }
++    },
++
++    async save(value) {
++      const key = validateCatalogKey(value);
++      if (!secure) {
++        if (key) legacy.set(key);
++        else removeLegacy();
++        return key;
++      }
++      try {
++        if (key) {
++          await secure.set(key);
++          if ((await secure.get()) !== key) throw new Error("Relecture différente");
++        } else {
++          await secure.remove();
++        }
++      } catch {
++        // Jamais de repli en clair : la clé n'est pas enregistrée.
++        throw new Error("Stockage sécurisé indisponible : la clé n'a pas été enregistrée.");
++      }
++      removeLegacy();
++      return key;
++    },
++  };
++}
+diff --git a/src/utils/catalogKeyStore.js b/src/utils/catalogKeyStore.js
+new file mode 100644
+index 0000000..9375c9b
+--- /dev/null
++++ b/src/utils/catalogKeyStore.js
+@@ -0,0 +1,52 @@
++import { CATALOG_KEY_LEGACY_STORAGE, createCatalogKeyService } from "@/utils/catalogKey.mjs";
++
++const SECURE_KEY = "z4-anime.catalog-api-key";
++
++// Windows : commandes Rust (Windows Credential Manager).
++const tauriSecure = {
++  get: () => window.__TAURI__.core.invoke("catalog_key_get"),
++  set: (value) => window.__TAURI__.core.invoke("catalog_key_set", { value }),
++  remove: () => window.__TAURI__.core.invoke("catalog_key_clear"),
++};
++
++// Android : plugin Capacitor adossé au Android Keystore.
++const capacitorSecure = {
++  async get() {
++    const { SecureStorage } = await import("@aparajita/capacitor-secure-storage");
++    return SecureStorage.getItem(SECURE_KEY);
++  },
++  async set(value) {
++    const { SecureStorage } = await import("@aparajita/capacitor-secure-storage");
++    await SecureStorage.setItem(SECURE_KEY, value);
++  },
++  async remove() {
++    const { SecureStorage } = await import("@aparajita/capacitor-secure-storage");
++    await SecureStorage.removeItem(SECURE_KEY);
++  },
++};
++
++const legacyLocalStorage = {
++  get: () => localStorage.getItem(CATALOG_KEY_LEGACY_STORAGE),
++  set: (value) => localStorage.setItem(CATALOG_KEY_LEGACY_STORAGE, value),
++  remove: () => localStorage.removeItem(CATALOG_KEY_LEGACY_STORAGE),
++};
++
++function detectSecureBackend() {
++  if (typeof window === "undefined") return null;
++  if (window.__TAURI__?.core?.invoke) return tauriSecure;
++  if (window.Capacitor?.isNativePlatform?.()) return capacitorSecure;
++  return null;
++}
++
++const service = createCatalogKeyService({
++  secure: detectSecureBackend(),
++  legacy: legacyLocalStorage,
++});
++
++/** Lit la clé (et migre l'ancienne copie localStorage si besoin). Chaîne vide si absente. */
++export const readCatalogKey = () => service.read();
++
++/** Enregistre ou supprime la clé (chaîne vide). Lève une erreur si le coffre est indisponible. */
++export const saveCatalogKey = (value) => service.save(value);
++
++export const hasSecureCatalogKeyStorage = service.hasSecureStorage;
+diff --git a/src/utils/diagnostics.js b/src/utils/diagnostics.js
+new file mode 100644
+index 0000000..1312319
+--- /dev/null
++++ b/src/utils/diagnostics.js
+@@ -0,0 +1,86 @@
++import { platform } from "@/platform";
++import { getApiBaseUrl } from "@/config/config";
++import { withTimeout } from "@/lib/timeouts.mjs";
++import { useSettingsStore } from "@/stores/useSettingsStore";
++import { useAuthStore } from "@/stores/useAuthStore";
++import {
++  assessAnime4kCapability,
++  getAnime4kLastError,
++  getAnime4kStats,
++  isAnime4kSupported,
++} from "@/utils/anime4k";
++import { hasSecureCatalogKeyStorage, readCatalogKey } from "@/utils/catalogKeyStore.js";
++
++/**
++ * Interroge l'API. Une requête CORS refusée (WebView) ne veut pas dire API hors ligne : on
++ * vérifie alors seulement que l'hôte répond.
++ */
++export async function probeApi(timeoutMs = 6_000) {
++  const url = `${getApiBaseUrl()}/v1/health`;
++  const started = performance.now();
++  const latency = () => Math.round(performance.now() - started);
++  try {
++    const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
++    return { reachable: response.status < 500, status: response.status, latencyMs: latency() };
++  } catch (error) {
++    if (error?.name === "TimeoutError" || error?.name === "AbortError") {
++      return { reachable: false, status: null, error: "délai dépassé" };
++    }
++    try {
++      await fetch(url, { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
++      return { reachable: true, status: "réponse opaque (CORS)", latencyMs: latency() };
++    } catch {
++      return { reachable: false, status: null, error: "injoignable" };
++    }
++  }
++}
++
++function operatingSystem() {
++  const ua = typeof navigator === "undefined" ? "" : navigator.userAgent || "";
++  if (/Android/i.test(ua)) return "Android";
++  if (/Windows/i.test(ua)) return "Windows";
++  if (/Mac OS|Macintosh/i.test(ua)) return "macOS";
++  if (/Linux/i.test(ua)) return "Linux";
++  return "inconnu";
++}
++
++/**
++ * Photographie de l'état de l'application pour la page de diagnostics. Aucune valeur secrète
++ * n'est lue ni retournée : la clé du catalogue n'apparaît que sous forme de booléen.
++ */
++export async function collectDiagnostics({ probe = probeApi } = {}) {
++  const settings = useSettingsStore.getState();
++  const auth = useAuthStore.getState();
++
++  const [api, gpu, version, catalogKey] = await Promise.all([
++    withTimeout(() => probe(), 8_000, "Sonde API").catch((error) => ({
++      reachable: false,
++      status: null,
++      error: error?.message || "sonde impossible",
++    })),
++    withTimeout(() => assessAnime4kCapability({ mode: settings.anime4kMode }), 5_000, "Diagnostic GPU")
++      .catch(() => ({ status: "unknown", gpu: "indisponible" })),
++    withTimeout(() => platform.getVersion?.(), 3_000, "Version").catch(() => null),
++    readCatalogKey().catch(() => ""),
++  ]);
++
++  const user = auth.session?.user;
++  return {
++    app: {
++      version: version || "inconnue",
++      platform: `${operatingSystem()} · ${platform.isMobile ? "mobile" : "bureau"}`,
++    },
++    api,
++    network: { online: typeof navigator === "undefined" ? true : navigator.onLine !== false },
++    account: { connected: !!auth.session && !user?.is_anonymous },
++    player: {
++      anime4kMode: settings.anime4kMode,
++      anime4kSupported: isAnime4kSupported(),
++      renderQuality: settings.anime4kRenderQuality,
++      lastError: getAnime4kLastError(),
++      stats: getAnime4kStats(),
++    },
++    gpu,
++    catalog: { keyConfigured: !!catalogKey, secureStorage: hasSecureCatalogKeyStorage },
++  };
++}
+diff --git a/src/utils/diagnosticsReport.mjs b/src/utils/diagnosticsReport.mjs
+new file mode 100644
+index 0000000..da89f6a
+--- /dev/null
++++ b/src/utils/diagnosticsReport.mjs
+@@ -0,0 +1,95 @@
++/* global URL */
++/**
++ * Rapport de diagnostic copiable. Tout texte passe par `redactSecrets` avant d'être produit :
++ * jetons, clés, courriels, identifiants et chaînes de requête sont masqués.
++ */
++
++const REDACTIONS = [
++  // JWT (jetons Supabase, Discord, …)
++  [/eyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}/g, "[jeton masqué]"],
++  [/Bearer\s+[A-Za-z0-9._~+/=-]+/gi, "Bearer [masqué]"],
++  // Clés personnelles du catalogue
++  [/nk_[A-Za-z0-9_-]+/g, "[clé masquée]"],
++  // Courriels
++  [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[courriel masqué]"],
++  // Affectations de secrets : access_token=…, "password": "…"
++  [/((?:access|refresh)[_-]?token|api[_-]?key|apikey|password|secret|authorization|cookie)("?\s*[:=]\s*"?)[^\s,;"'&}]+/gi, "$1$2[masqué]"],
++  // Identifiants UUID (comptes, appareils)
++  [/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, "[identifiant]"],
++];
++
++/** Une URL garde son origine et son chemin ; la chaîne de requête et les identifiants sont retirés. */
++function stripUrl(url) {
++  try {
++    const parsed = new URL(url);
++    return `${parsed.protocol}//${parsed.host}${parsed.pathname}`;
++  } catch {
++    return url.replace(/[?#].*$/, "");
++  }
++}
++
++export function redactSecrets(text) {
++  let out = String(text ?? "");
++  for (const [pattern, replacement] of REDACTIONS) out = out.replace(pattern, replacement);
++  return out.replace(/https?:\/\/[^\s"'<>]+/g, stripUrl);
++}
++
++const yesNo = (value) => (value ? "oui" : "non");
++const orUnknown = (value) => (value === null || value === undefined || value === "" ? "inconnu" : value);
++
++const STATUS_LABELS = {
++  recommended: "adapté",
++  caution: "à tester prudemment",
++  poor: "probablement limité",
++  unsupported: "non pris en charge",
++};
++
++/**
++ * @param {object} snapshot  résultat de `collectDiagnostics()`
++ * @param {Date} [now]
++ * @returns {string} rapport texte, sans secret
++ */
++export function formatDiagnosticReport(snapshot = {}, now = new Date()) {
++  const { app = {}, api = {}, network = {}, account = {}, player = {}, gpu = {}, catalog = {} } = snapshot;
++  const stats = player.stats;
++  const lines = [
++    "Rapport de diagnostic z4 Anime",
++    `Généré : ${now.toISOString()}`,
++    "",
++    "[Application]",
++    `Version : ${orUnknown(app.version)}`,
++    `Plateforme : ${orUnknown(app.platform)}`,
++    "",
++    "[API]",
++    `Joignable : ${yesNo(api.reachable)}`,
++    `Statut HTTP : ${orUnknown(api.status)}`,
++    `Latence : ${api.latencyMs != null ? `${api.latencyMs} ms` : "inconnue"}`,
++    api.error ? `Erreur : ${api.error}` : null,
++    "",
++    "[Connexion]",
++    `Réseau : ${network.online === false ? "hors ligne" : "en ligne"}`,
++    `Compte connecté : ${yesNo(account.connected)}`,
++    "",
++    "[Lecteur]",
++    `Anime4K : ${player.anime4kMode && player.anime4kMode !== "off" ? `actif (${player.anime4kMode})` : "désactivé"}`,
++    `Prise en charge WebGPU : ${yesNo(player.anime4kSupported)}`,
++    `Rendu : ${orUnknown(player.renderQuality)}`,
++    stats
++      ? `Cadence : ${stats.presentedFps} im/s affichées, ${stats.sourceFps} im/s source, sortie ${stats.output}`
++      : "Cadence : aucune statistique Anime4K",
++    player.lastError ? `Dernière erreur Anime4K : ${player.lastError}` : "Dernière erreur Anime4K : aucune",
++    "",
++    "[GPU]",
++    `Carte : ${orUnknown(gpu.gpu)}`,
++    `État : ${STATUS_LABELS[gpu.status] || orUnknown(gpu.status)}`,
++    `Mémoire : ${gpu.memoryGb ? `${gpu.memoryGb} Go` : "inconnue"}`,
++    `Processeur : ${gpu.cpuCores ? `${gpu.cpuCores} cœurs` : "inconnu"}`,
++    "",
++    "[Catalogue manga]",
++    `Clé configurée : ${yesNo(catalog.keyConfigured)}`,
++    `Stockage sécurisé : ${yesNo(catalog.secureStorage)}`,
++    "",
++    "Aucun jeton, clé, courriel ni identifiant de compte n'est inclus dans ce rapport.",
++  ].filter((line) => line !== null);
++  return redactSecrets(lines.join("\n"));
++}
+diff --git a/src/utils/mangaErrors.mjs b/src/utils/mangaErrors.mjs
+new file mode 100644
+index 0000000..1f9522a
+--- /dev/null
++++ b/src/utils/mangaErrors.mjs
+@@ -0,0 +1,73 @@
++/* global setTimeout */
++/**
++ * Classe les erreurs du catalogue manga pour choisir entre réessayer et afficher un message
++ * précis. Sans dépendance : utilisé par le client web, Windows (Rust) et Android (natif).
++ */
++
++// Délais avant chaque nouvelle tentative (deux au maximum, pour les erreurs transitoires).
++export const MANGA_RETRY_DELAYS_MS = [500, 1500];
++
++// Budget total d'un chargement de l'accueil, au-delà duquel l'interface affiche l'erreur.
++export const MANGA_LOAD_BUDGET_MS = 30_000;
++
++export function classifyMangaError(error) {
++  const name = error?.name || "";
++  const detail = String(error?.message || error || "");
++  const status = Number(detail.match(/HTTP (\d{3})/)?.[1]);
++
++  if (name === "TimeoutError" || /délai dépassé|timed? ?out|aborted/i.test(detail) || name === "AbortError") {
++    return { kind: "timeout", retryable: true };
++  }
++  if (status === 401) return { kind: "auth", retryable: false, status };
++  if (status === 403) return { kind: "forbidden", retryable: false, status };
++  if (status === 404) return { kind: "not-found", retryable: false, status };
++  if (status === 429) return { kind: "rate-limit", retryable: true, status };
++  if (status >= 500) return { kind: "server", retryable: true, status };
++  if (/catalogue manga vide/i.test(detail)) return { kind: "empty", retryable: false };
++  if (/réponse catalogue invalide|json|unexpected token/i.test(detail)) return { kind: "invalid", retryable: true };
++  if (name === "TypeError" || /failed to fetch|networkerror|catalogue inaccessible|load failed/i.test(detail)) {
++    return { kind: "network", retryable: true };
++  }
++  return { kind: "unknown", retryable: false };
++}
++
++const MESSAGES = {
++  timeout: "Le catalogue met trop de temps à répondre. Vérifie ta connexion puis réessaie.",
++  auth: "Session ou clé API refusée (HTTP 401). Reconnecte-toi ou corrige la clé du catalogue.",
++  forbidden: "Accès au catalogue refusé (HTTP 403). Ton compte ou ta clé n'y ont pas accès.",
++  "not-found": "Le point d'accès du catalogue est introuvable (HTTP 404). L'application doit être mise à jour.",
++  "rate-limit": "Trop de requêtes envoyées au catalogue (HTTP 429). Patiente un instant avant de réessayer.",
++  server: "Le service catalogue rencontre une erreur côté serveur. Réessaie dans quelques minutes.",
++  empty: "Le catalogue ne renvoie aucun manga pour le moment.",
++  invalid: "Le catalogue a renvoyé une réponse illisible. Réessaie plus tard.",
++  network: "Impossible de joindre le catalogue. Vérifie ta connexion réseau.",
++  unknown: "Le service catalogue ne répond pas correctement.",
++};
++
++/** Message affiché à l'utilisateur, précis selon la cause. */
++export function describeMangaError(error) {
++  return MESSAGES[classifyMangaError(error).kind] || MESSAGES.unknown;
++}
++
++/**
++ * Relance `task` pour les erreurs transitoires seulement. `budgetMs` coupe les tentatives qui
++ * dépasseraient le budget global, pour qu'un chargement ne reste jamais bloqué.
++ */
++export async function withRetries(task, {
++  delays = MANGA_RETRY_DELAYS_MS,
++  budgetMs = MANGA_LOAD_BUDGET_MS,
++  now = () => Date.now(),
++  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
++} = {}) {
++  const deadline = now() + budgetMs;
++  for (let attempt = 0; ; attempt += 1) {
++    try {
++      return await task(attempt);
++    } catch (error) {
++      const { retryable } = classifyMangaError(error);
++      const delay = delays[attempt];
++      if (!retryable || delay === undefined || now() + delay >= deadline) throw error;
++      await sleep(delay);
++    }
++  }
 +}
 diff --git a/src/utils/mangaHome.mjs b/src/utils/mangaHome.mjs
 new file mode 100644
@@ -3542,6 +5160,272 @@ index 1c47ff0..da98936 100644
    });
  });
  
+diff --git a/test/anime4k-tuning.test.mjs b/test/anime4k-tuning.test.mjs
+new file mode 100644
+index 0000000..1b919aa
+--- /dev/null
++++ b/test/anime4k-tuning.test.mjs
+@@ -0,0 +1,35 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import {
++  ANIME4K_RENDER_QUALITIES,
++  ANIME4K_TUNING_DEFAULTS,
++  tuningToShaderParams,
++} from "../src/utils/anime4kTuning.mjs";
++
++test("les réglages par défaut reproduisent le rendu historique", () => {
++  const p = tuningToShaderParams(ANIME4K_TUNING_DEFAULTS);
++  assert.ok(Math.abs(p.sharpness - 0.18) < 1e-9);
++  assert.ok(Math.abs(p.contrast - 1.03) < 1e-9);
++  assert.ok(Math.abs(p.saturation - 1.06) < 1e-9);
++});
++
++test("les curseurs extrêmes restent dans les bornes du shader", () => {
++  const low = tuningToShaderParams({ sharpness: 0, contrast: 0, saturation: 0 });
++  const high = tuningToShaderParams({ sharpness: 100, contrast: 100, saturation: 100 });
++  assert.deepEqual(low, { sharpness: 0, contrast: 0.97, saturation: 0.94 });
++  assert.ok(Math.abs(high.sharpness - 0.36) < 1e-9);
++  assert.ok(Math.abs(high.contrast - 1.09) < 1e-9);
++  assert.ok(Math.abs(high.saturation - 1.18) < 1e-9);
++});
++
++test("des valeurs invalides retombent sur les valeurs par défaut", () => {
++  const p = tuningToShaderParams({ sharpness: "abc", contrast: null, saturation: 250 });
++  assert.ok(Math.abs(p.sharpness - 0.18) < 1e-9);
++  assert.ok(Math.abs(p.contrast - 1.03) < 1e-9);
++  assert.ok(Math.abs(p.saturation - 1.18) < 1e-9, "250 est ramené à 100");
++});
++
++test("les deux qualités de rendu plafonnent la sortie", () => {
++  assert.equal(ANIME4K_RENDER_QUALITIES.performance.maxHeight, 1080);
++  assert.equal(ANIME4K_RENDER_QUALITIES.quality.maxWidth, 3840);
++});
+diff --git a/test/catalog-key.test.mjs b/test/catalog-key.test.mjs
+new file mode 100644
+index 0000000..346197d
+--- /dev/null
++++ b/test/catalog-key.test.mjs
+@@ -0,0 +1,81 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { createCatalogKeyService, validateCatalogKey } from "../src/utils/catalogKey.mjs";
++
++function memoryLegacy(initial = null) {
++  let value = initial;
++  return {
++    get: () => value,
++    set: (v) => { value = v; },
++    remove: () => { value = null; },
++    peek: () => value,
++  };
++}
++
++function memorySecure({ failWrites = false } = {}) {
++  let value = null;
++  return {
++    get: async () => value,
++    set: async (v) => { if (failWrites) throw new Error("coffre verrouillé"); value = v; },
++    remove: async () => { value = null; },
++    peek: () => value,
++  };
++}
++
++test("valide le format nk_ et ignore les espaces", () => {
++  assert.equal(validateCatalogKey("  nk_abc-123_X  "), "nk_abc-123_X");
++  assert.equal(validateCatalogKey(""), "");
++  assert.throws(() => validateCatalogKey("sk_123"), /nk_/);
++});
++
++test("migre l'ancienne clé localStorage vers le coffre puis l'efface", async () => {
++  const legacy = memoryLegacy("nk_ancienne");
++  const secure = memorySecure();
++  const service = createCatalogKeyService({ secure, legacy });
++  assert.equal(await service.read(), "nk_ancienne");
++  assert.equal(secure.peek(), "nk_ancienne");
++  assert.equal(legacy.peek(), null, "la copie en clair doit disparaître après migration");
++});
++
++test("une migration impossible ne perd pas la clé", async () => {
++  const legacy = memoryLegacy("nk_ancienne");
++  const secure = memorySecure({ failWrites: true });
++  const service = createCatalogKeyService({ secure, legacy });
++  assert.equal(await service.read(), "nk_ancienne");
++  assert.equal(legacy.peek(), "nk_ancienne", "la clé reste disponible tant que le coffre refuse");
++});
++
++test("enregistrer une clé écrit dans le coffre sans copie en clair", async () => {
++  const legacy = memoryLegacy();
++  const secure = memorySecure();
++  const service = createCatalogKeyService({ secure, legacy });
++  await service.save("nk_nouvelle");
++  assert.equal(secure.peek(), "nk_nouvelle");
++  assert.equal(legacy.peek(), null);
++  assert.equal(await service.read(), "nk_nouvelle");
++});
++
++test("un coffre indisponible refuse l'enregistrement plutôt que de stocker en clair", async () => {
++  const legacy = memoryLegacy();
++  const service = createCatalogKeyService({ secure: memorySecure({ failWrites: true }), legacy });
++  await assert.rejects(service.save("nk_secret"), /Stockage sécurisé indisponible/);
++  assert.equal(legacy.peek(), null);
++});
++
++test("supprimer la clé efface le coffre et l'ancien emplacement", async () => {
++  const legacy = memoryLegacy("nk_vieille");
++  const secure = memorySecure();
++  await secure.set("nk_actuelle");
++  const service = createCatalogKeyService({ secure, legacy });
++  await service.save("");
++  assert.equal(secure.peek(), null);
++  assert.equal(legacy.peek(), null);
++});
++
++test("sans coffre système (navigateur), la clé reste dans l'emplacement local", async () => {
++  const legacy = memoryLegacy();
++  const service = createCatalogKeyService({ secure: null, legacy });
++  assert.equal(service.hasSecureStorage, false);
++  await service.save("nk_web");
++  assert.equal(await service.read(), "nk_web");
++});
+diff --git a/test/diagnostics-report.test.mjs b/test/diagnostics-report.test.mjs
+new file mode 100644
+index 0000000..692f4b8
+--- /dev/null
++++ b/test/diagnostics-report.test.mjs
+@@ -0,0 +1,54 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { formatDiagnosticReport, redactSecrets } from "../src/utils/diagnosticsReport.mjs";
++
++const JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0In0.abcDEF123_-xyz";
++
++test("masque jetons, clés, courriels et identifiants", () => {
++  const text = `token ${JWT} Bearer abc.def.ghi clé nk_SECRET_123 mail kylian@example.com id 3f2504e0-4f89-11d3-9a0c-0305e82c3301`;
++  const out = redactSecrets(text);
++  assert.ok(!out.includes(JWT));
++  assert.ok(!out.includes("abc.def.ghi"));
++  assert.ok(!out.includes("nk_SECRET_123"));
++  assert.ok(!out.includes("kylian@example.com"));
++  assert.ok(!out.includes("3f2504e0"));
++});
++
++test("retire la chaîne de requête des URL mais garde l'hôte et le chemin", () => {
++  const out = redactSecrets("GET https://api.example.app/v1/health?access_token=zzz&x=1");
++  assert.equal(out, "GET https://api.example.app/v1/health");
++});
++
++test("masque les affectations de secrets", () => {
++  assert.match(redactSecrets('{"access_token": "abc123", "other": 1}'), /"access_token": "\[masqué\]"/);
++  assert.match(redactSecrets("password=hunter2"), /password=\[masqué\]/);
++});
++
++test("le rapport ne contient aucun secret même si la photographie en contient", () => {
++  const report = formatDiagnosticReport({
++    app: { version: "1.2.0", platform: "Windows · bureau" },
++    api: { reachable: true, status: 200, latencyMs: 80 },
++    network: { online: true },
++    account: { connected: true },
++    player: {
++      anime4kMode: "a",
++      anime4kSupported: true,
++      renderQuality: "quality",
++      lastError: `WebGPU: token ${JWT} refusé`,
++      stats: { presentedFps: 59, sourceFps: 24, output: "3840×2160" },
++    },
++    gpu: { gpu: "GeForce RTX 4060", status: "recommended", memoryGb: 8, cpuCores: 8 },
++    catalog: { keyConfigured: true, secureStorage: true },
++  }, new Date("2026-12-20T10:00:00Z"));
++  assert.ok(!report.includes(JWT));
++  assert.match(report, /Joignable : oui/);
++  assert.match(report, /Cadence : 59 im\/s affichées, 24 im\/s source, sortie 3840×2160/);
++  assert.match(report, /Clé configurée : oui/);
++  assert.match(report, /Aucun jeton, clé, courriel/);
++});
++
++test("un rapport sans données reste lisible", () => {
++  const report = formatDiagnosticReport({});
++  assert.match(report, /Joignable : non/);
++  assert.match(report, /Cadence : aucune statistique Anime4K/);
++});
+diff --git a/test/manga-errors.test.mjs b/test/manga-errors.test.mjs
+new file mode 100644
+index 0000000..ec788c0
+--- /dev/null
++++ b/test/manga-errors.test.mjs
+@@ -0,0 +1,72 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { TimeoutError, withTimeout } from "../src/lib/timeouts.mjs";
++import {
++  MANGA_RETRY_DELAYS_MS,
++  classifyMangaError,
++  describeMangaError,
++  withRetries,
++} from "../src/utils/mangaErrors.mjs";
++
++test("chaque cause d'échec a un message précis", () => {
++  assert.equal(classifyMangaError(new Error("Catalogue : HTTP 401")).kind, "auth");
++  assert.equal(classifyMangaError(new Error("Catalogue : HTTP 403")).kind, "forbidden");
++  assert.equal(classifyMangaError(new Error("Catalogue : HTTP 503")).kind, "server");
++  assert.equal(classifyMangaError(new Error("Catalogue : HTTP 429")).kind, "rate-limit");
++  assert.equal(classifyMangaError(new TypeError("Failed to fetch")).kind, "network");
++  assert.equal(classifyMangaError(new TimeoutError("Catalogue manga", 15000)).kind, "timeout");
++  assert.equal(classifyMangaError(new Error("Catalogue manga vide")).kind, "empty");
++  assert.equal(classifyMangaError(new Error("Mauvais format")).kind, "unknown");
++  assert.match(describeMangaError(new Error("Catalogue : HTTP 401")), /401/);
++  assert.match(describeMangaError(new TimeoutError("x", 1000)), /trop de temps/);
++});
++
++test("seules les erreurs transitoires sont relancées", () => {
++  assert.equal(classifyMangaError(new Error("Catalogue : HTTP 503")).retryable, true);
++  assert.equal(classifyMangaError(new Error("Catalogue : HTTP 401")).retryable, false);
++  assert.equal(classifyMangaError(new Error("Catalogue manga vide")).retryable, false);
++});
++
++test("withRetries relance deux fois au plus, puis remonte l'erreur", async () => {
++  let calls = 0;
++  const waits = [];
++  const sleep = async (ms) => { waits.push(ms); };
++  await assert.rejects(
++    withRetries(async () => { calls += 1; throw new Error("Catalogue : HTTP 503"); }, { sleep }),
++    /503/
++  );
++  assert.equal(calls, 1 + MANGA_RETRY_DELAYS_MS.length);
++  assert.deepEqual(waits, MANGA_RETRY_DELAYS_MS);
++});
++
++test("withRetries s'arrête sur une erreur non transitoire", async () => {
++  let calls = 0;
++  await assert.rejects(withRetries(async () => { calls += 1; throw new Error("Catalogue : HTTP 401"); }, { sleep: async () => {} }));
++  assert.equal(calls, 1);
++});
++
++test("withRetries renvoie le premier succès", async () => {
++  let calls = 0;
++  const value = await withRetries(async () => {
++    calls += 1;
++    if (calls < 2) throw new TypeError("Failed to fetch");
++    return "données";
++  }, { sleep: async () => {} });
++  assert.equal(value, "données");
++  assert.equal(calls, 2);
++});
++
++test("withRetries respecte le budget global", async () => {
++  let calls = 0;
++  let clock = 0;
++  await assert.rejects(withRetries(async () => {
++    calls += 1;
++    throw new TypeError("Failed to fetch");
++  }, { budgetMs: 1000, now: () => clock, sleep: async (ms) => { clock += ms; } }));
++  // Première reprise (500 ms) dans le budget de 1 s, la seconde (1 500 ms) le dépasserait.
++  assert.equal(calls, 2);
++});
++
++test("le chargement borné ne reste jamais suspendu", async () => {
++  await assert.rejects(withTimeout(() => new Promise(() => {}), 10, "Chargement des mangas"), TimeoutError);
++});
 diff --git a/test/manga-home.test.mjs b/test/manga-home.test.mjs
 new file mode 100644
 index 0000000..1d52309
@@ -3581,3 +5465,47 @@ index d778203..9420f9e 100644
      assert.ok(tauriPlatform[key], `tauri.${key}`);
      assert.equal(webPlatform[key], null, `web.${key}`);
    }
+diff --git a/test/signout-timeouts.test.mjs b/test/signout-timeouts.test.mjs
+new file mode 100644
+index 0000000..ed9b126
+--- /dev/null
++++ b/test/signout-timeouts.test.mjs
+@@ -0,0 +1,25 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { TimeoutError, withTimeout } from "../src/lib/timeouts.mjs";
++
++test("withTimeout rend la valeur quand l'opération se termine à temps", async () => {
++  assert.equal(await withTimeout(() => Promise.resolve(42), 200, "Test"), 42);
++  assert.equal(await withTimeout(Promise.resolve("ok"), 200, "Test"), "ok");
++});
++
++test("withTimeout rejette avec TimeoutError quand un serveur ne répond jamais", async () => {
++  const never = new Promise(() => {});
++  await assert.rejects(withTimeout(() => never, 20, "Déconnexion"), (error) => {
++    assert.ok(error instanceof TimeoutError);
++    assert.match(error.message, /Déconnexion : délai dépassé/);
++    return true;
++  });
++});
++
++test("withTimeout propage l'erreur de l'opération avant le délai", async () => {
++  await assert.rejects(withTimeout(() => Promise.reject(new Error("réseau")), 200, "Test"), /réseau/);
++});
++
++test("une opération bornée libère ses minuteries (pas de blocage du processus)", async () => {
++  await withTimeout(() => Promise.resolve(1), 60_000, "Test");
++});
+diff --git a/vite.config.js b/vite.config.js
+index 02cd6b8..1f2a63a 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -98,6 +98,8 @@ export default defineConfig(({ mode }) => (requireSupabaseEnv(mode), {
+           "vendor-react": ["react", "react-dom", "react-router-dom"],
+           "vendor-player": ["artplayer", "hls.js"],
+           "vendor-supabase": ["@supabase/supabase-js"],
++          // Moteur Anime4K (~3,5 Mo, 925 Ko gzip) : isolé, chargé seulement à l'activation.
++          "vendor-anime4k": ["anime4k-webgpu"],
+         },
+       },
+     },
