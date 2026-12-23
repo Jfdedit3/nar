@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "Fonctions de base de la fenêtre z4 Hub",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
