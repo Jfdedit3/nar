@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>z4 Hub</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <aside>
+    <div class="brand"><img src="logo.svg" alt=""><strong>z4 Hub</strong></div>
+    <p class="caption">Gestionnaire d’applications</p>
+    <div class="selected">z4 Anime</div>
+    <footer>Version 0.1.0</footer>
+  </aside>
+  <main>
+    <div class="top"><span class="eyebrow">Bibliothèque</span><button id="refresh">Actualiser</button></div>
+    <section class="hero">
+      <img src="logo.svg" alt="">
+      <div><p class="eyebrow">Application Windows</p><h1>z4 Anime</h1>
+      <p>Installe, lance et mets à jour z4 Anime depuis GitHub.</p></div>
+    </section>
+    <section class="panel">
+      <h2>Installation</h2>
+      <dl><div><dt>Version installée</dt><dd id="installed">Vérification…</dd></div>
+      <div><dt>Dernière version publiée</dt><dd id="latest">Vérification…</dd></div></dl>
+      <div class="actions">
+        <button id="primary" class="primary" disabled>Chargement…</button>
+        <button id="update" disabled>Mettre à jour</button>
+        <button id="remove" disabled>Désinstaller</button>
+      </div>
+      <progress id="progress" max="100" value="0" hidden></progress>
+      <p id="message" role="status" aria-live="polite"></p>
+    </section>
+    <p class="note">Les installateurs sont vérifiés avec le SHA-256 publié dans la release GitHub.</p>
+  </main>
+</body>
+</html>
