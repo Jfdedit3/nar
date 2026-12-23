@@ -1,0 +1,40 @@
+name: z4 Hub Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'z4-hub/**'
+      - '.github/workflows/z4-hub-windows.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: z4-hub
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Générer les icônes
+        run: npx --yes @tauri-apps/cli@2 icon ui/logo.svg --output src-tauri/icons
+      - name: Tester le code
+        run: |
+          node --check ui/app.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --manifest-path src-tauri/Cargo.toml
+      - name: Compiler z4 Hub
+        run: npx --yes @tauri-apps/cli@2 build --bundles nsis
+      - uses: actions/upload-artifact@v4
+        with:
+          name: z4-hub-windows
+          path: z4-hub/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
