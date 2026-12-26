@@ -87,12 +87,12 @@ jobs:
           apk=desktop/upstream/android/app/build/outputs/apk/release/app-release.apk
           test -f "$apk"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
-          cp "$apk" z4-Anime-1.2.0-android.apk
-          sha256sum z4-Anime-1.2.0-android.apk > z4-Anime-1.2.0-android.apk.sha256
+          cp "$apk" z4-Anime-1.2.1-android.apk
+          sha256sum z4-Anime-1.2.1-android.apk > z4-Anime-1.2.1-android.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: z4-anime-android
-          path: z4-Anime-1.2.0-android.apk*
+          path: z4-Anime-1.2.1-android.apk*
           if-no-files-found: error
 
   publish:
@@ -115,12 +115,12 @@ jobs:
         run: |
           set -euo pipefail
           for i in $(seq 1 180); do
-            if gh release view z4-v1.2.0 >/dev/null 2>&1; then
-              if gh release view z4-v1.2.0 --json assets --jq '.assets[].name' | grep -Fxq z4-Anime-1.2.0-android.apk; then
+            if gh release view z4-v1.2.1 >/dev/null 2>&1; then
+              if gh release view z4-v1.2.1 --json assets --jq '.assets[].name' | grep -Fxq z4-Anime-1.2.1-android.apk; then
                 echo "APK déjà publié."
                 exit 0
               fi
-              gh release upload z4-v1.2.0 z4-Anime-1.2.0-android.apk z4-Anime-1.2.0-android.apk.sha256
+              gh release upload z4-v1.2.1 z4-Anime-1.2.1-android.apk z4-Anime-1.2.1-android.apk.sha256
               exit 0
             fi
             sleep 20
