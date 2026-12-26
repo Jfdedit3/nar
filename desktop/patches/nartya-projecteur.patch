@@ -46,15 +46,15 @@ index 7c555e1..f29c64d 100644
 +    <string name="custom_url_scheme">app.z4anime.android</string>
  </resources>
 diff --git a/android/version.json b/android/version.json
-index b61ad84..4f1da46 100644
+index b61ad84..4c3fae5 100644
 --- a/android/version.json
 +++ b/android/version.json
 @@ -1,4 +1,4 @@
  {
 -  "versionName": "1.12.1",
 -  "versionCode": 12822
-+  "versionName": "1.2.0",
-+  "versionCode": 12823
++  "versionName": "1.2.1",
++  "versionCode": 12824
  }
 diff --git a/capacitor.config.json b/capacitor.config.json
 index 9d2331e..2042b7a 100644
@@ -289,21 +289,21 @@ index 7d7e1b0..15b3537 100644
      <link rel="preconnect" href="https://artworks.thetvdb.com" />
      <link rel="preconnect" href="https://s4.anilist.co" />
 diff --git a/package-lock.json b/package-lock.json
-index 8fc1fec..ddc0427 100644
+index 8fc1fec..d0e7d15 100644
 --- a/package-lock.json
 +++ b/package-lock.json
 @@ -1,12 +1,12 @@
  {
    "name": "nartya",
 -  "version": "1.41.4",
-+  "version": "1.2.0",
++  "version": "1.2.1",
    "lockfileVersion": 3,
    "requires": true,
    "packages": {
      "": {
        "name": "nartya",
 -      "version": "1.41.4",
-+      "version": "1.2.0",
++      "version": "1.2.1",
        "license": "ISC",
        "dependencies": {
          "ffmpeg-static": "^5.2.0"
@@ -663,14 +663,14 @@ index 8fc1fec..ddc0427 100644
        "integrity": "sha512-TbX3mj8n0odCBFVlY8AxkqcHASw3L60jIuF8jFP78az3C2YhmGvqbHBpAjTRH2/xqYunrJ9g1jSyjCjpoWzIAA==",
        "dev": true,
 diff --git a/package.json b/package.json
-index fd444d2..6cfb0da 100644
+index fd444d2..08267fc 100644
 --- a/package.json
 +++ b/package.json
 @@ -1,6 +1,6 @@
  {
    "name": "nartya",
 -  "version": "1.41.4",
-+  "version": "1.2.0",
++  "version": "1.2.1",
    "description": "Application de streaming d'anime",
    "type": "module",
    "scripts": {
@@ -1108,7 +1108,7 @@ index 1ebd57f..f97d8b5 100644
      }
    }
 diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
-index 95e2529..264bd32 100644
+index 95e2529..a758f6b 100644
 --- a/src-tauri/tauri.conf.json
 +++ b/src-tauri/tauri.conf.json
 @@ -1,8 +1,8 @@
@@ -1118,7 +1118,7 @@ index 95e2529..264bd32 100644
 -  "version": "1.41.4",
 -  "identifier": "com.nartya.app",
 +  "productName": "z4 Anime",
-+  "version": "1.2.0",
++  "version": "1.2.1",
 +  "identifier": "app.z4anime.desktop",
    "build": {
      "frontendDist": "../dist",
@@ -3603,7 +3603,7 @@ index 0000000..27abc62
 +  };
 +}
 diff --git a/test/android-release-manifest.test.mjs b/test/android-release-manifest.test.mjs
-index 1c47ff0..da98936 100644
+index 1c47ff0..a044de9 100644
 --- a/test/android-release-manifest.test.mjs
 +++ b/test/android-release-manifest.test.mjs
 @@ -13,8 +13,8 @@ import {
@@ -3612,8 +3612,8 @@ index 1c47ff0..da98936 100644
    assert.deepEqual(readAndroidVersion(), {
 -    versionName: "1.12.1",
 -    versionCode: 12822,
-+    versionName: "1.2.0",
-+    versionCode: 12823,
++    versionName: "1.2.1",
++    versionCode: 12824,
    });
  });
  
