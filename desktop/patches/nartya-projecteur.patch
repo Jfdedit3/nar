@@ -3618,3 +3618,52 @@ index d778203..9420f9e 100644
      assert.ok(tauriPlatform[key], `tauri.${key}`);
      assert.equal(webPlatform[key], null, `web.${key}`);
    }
+
+diff --git a/src/components/player/VideoPlayer.jsx b/src/components/player/VideoPlayer.jsx
+index 9f1a15c..665b4e8 100644
+--- a/src/components/player/VideoPlayer.jsx
++++ b/src/components/player/VideoPlayer.jsx
+@@ -539,6 +539,35 @@ export default function VideoPlayer({
+         }
+       };
+       art.on("document:mousemove", onDocumentMouseMove);
++
++      // Windows WebView2 peut laisser le curseur natif visible après le masquage
++      // des contrôles ArtPlayer. Le masquer explicitement après l'inactivité en plein écran.
++      let cursorHideTimer = null;
++      const restoreCursor = () => {
++        if (cursorHideTimer) clearTimeout(cursorHideTimer);
++        cursorHideTimer = null;
++        container.style.cursor = "";
++      };
++      const onContainerMouseMove = () => {
++        restoreCursor();
++        if (!(art.fullscreen || art.fullscreenWeb)) return;
++        cursorHideTimer = setTimeout(() => {
++          if ((art.fullscreen || art.fullscreenWeb) && !art.controls.show && !art.setting.show && !art.controls.isHover) {
++            container.style.cursor = "none";
++          }
++        }, 3200);
++      };
++      const onFullscreenChange = (on) => {
++        if (on) onContainerMouseMove();
++        else restoreCursor();
++      };
++      container.addEventListener("mousemove", onContainerMouseMove);
++      art.on("fullscreen", onFullscreenChange);
++      art.on("fullscreenWeb", onFullscreenChange);
++      art._cursorHideDispose = () => {
++        container.removeEventListener("mousemove", onContainerMouseMove);
++        restoreCursor();
++      };
+     }
+ 
+     return () => {
+@@ -562,6 +591,7 @@ export default function VideoPlayer({
+         }
+         teardownAudioBoost(art);
+         art._pauseHideDispose?.();
++        art._cursorHideDispose?.();
+         art._seekHud?.dispose?.();
+         art._decodeStop?.();
+         art.hls?.destroy?.();
