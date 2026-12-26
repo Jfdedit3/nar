@@ -1,4 +1,4 @@
-name: Publish z4 Anime 1.2.0
+name: Publish z4 Anime 1.2.1
 
 on:
   workflow_run:
@@ -24,7 +24,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if gh release view z4-v1.2.0 >/dev/null 2>&1; then
+          if gh release view z4-v1.2.1 >/dev/null 2>&1; then
             echo "Release already exists; leaving it unchanged."
             exit 0
           fi
@@ -34,14 +34,14 @@ jobs:
             echo "Expected exactly one installer" >&2
             exit 1
           fi
-          cp "${installers[0]}" z4-Anime-1.2.0-windows-setup.exe
-          sha256sum z4-Anime-1.2.0-windows-setup.exe > z4-Anime-1.2.0-windows-setup.exe.sha256
+          cp "${installers[0]}" z4-Anime-1.2.1-windows-setup.exe
+          sha256sum z4-Anime-1.2.1-windows-setup.exe > z4-Anime-1.2.1-windows-setup.exe.sha256
           cat > notes.md <<'NOTES'
-          z4 Anime 1.2.0 pour Windows.
+          z4 Anime 1.2.1 pour Windows.
 
           - Catalogue manga chargé via le client HTTP natif sur Windows et Android.
           - Clé API de catalogue facultative dans les paramètres.
           - APK Android publié dans les fichiers de cette release après compilation.
           - Installateur Windows non signé. La signature Android dépend de la configuration de compilation.
           NOTES
-          gh release create z4-v1.2.0 z4-Anime-1.2.0-windows-setup.exe z4-Anime-1.2.0-windows-setup.exe.sha256 --target "$HEAD_SHA" --title "z4 Anime 1.2.0" --notes-file notes.md
+          gh release create z4-v1.2.1 z4-Anime-1.2.1-windows-setup.exe z4-Anime-1.2.1-windows-setup.exe.sha256 --target "$HEAD_SHA" --title "z4 Anime 1.2.1" --notes-file notes.md
