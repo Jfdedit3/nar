@@ -17,7 +17,7 @@ jobs:
     steps:
       - name: Publish Windows installer
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.Z4_RELEASE_TOKEN || github.token }}
           GH_REPO: ${{ github.repository }}
           RUN_ID: ${{ github.event.workflow_run.id }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
