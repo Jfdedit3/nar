@@ -769,7 +769,7 @@ index 96ee918..0875ff7 100644
      "allow-downloads-list",
      "allow-downloads-start",
 diff --git a/src-tauri/src/commands.rs b/src-tauri/src/commands.rs
-index c989e44..4bba11d 100644
+index c989e44..e43bbd5 100644
 --- a/src-tauri/src/commands.rs
 +++ b/src-tauri/src/commands.rs
 @@ -4,8 +4,7 @@ use tauri_plugin_opener::OpenerExt;
@@ -814,7 +814,7 @@ index c989e44..4bba11d 100644
  }
  
  #[tauri::command]
-@@ -97,6 +76,40 @@ pub fn session_remove(session: Session, key: String) -> bool {
+@@ -97,6 +76,42 @@ pub fn session_remove(session: Session, key: String) -> bool {
      is_session_key(&key) && session.remove(&key)
  }
  
@@ -1488,7 +1488,7 @@ index d1c1792..a760b7e 100644
    };
    return messages[code] || "Une erreur est survenue. Réessaie dans un instant.";
 diff --git a/src/api/animeApi.js b/src/api/animeApi.js
-index 641a17e..65ecc35 100644
+index 641a17e..8eff85c 100644
 --- a/src/api/animeApi.js
 +++ b/src/api/animeApi.js
 @@ -1,3 +1,6 @@
@@ -1542,7 +1542,7 @@ index 641a17e..65ecc35 100644
        });
        if (!res.ok) {
          if (res.status >= 500 && attempt < retries) {
-@@ -67,8 +89,30 @@ export async function getHomeSections() {
+@@ -67,8 +89,35 @@ export async function getHomeSections() {
  }
  
  /** Tops AniList filtrés sur les œuvres disponibles en scans. */
@@ -1581,10 +1581,10 @@ index 641a17e..65ecc35 100644
  /** Null si rien de pertinent. */
 diff --git a/src/api/mangaTransport.js b/src/api/mangaTransport.js
 new file mode 100644
-index 0000000..fb7fe46
+index 0000000..dfbf7f6
 --- /dev/null
 +++ b/src/api/mangaTransport.js
-@@ -0,0 +1,33 @@
+@@ -0,0 +1,35 @@
 +import { getApiBaseUrl } from "@/config/config";
 +
 +// Les routes sont fixes. Aucun jeton n'est envoyé vers une URL fournie par l'utilisateur.
@@ -2849,7 +2849,7 @@ index 0000000..58c6f32
 +    try {
 +      saveCatalogKey(value);
 +      setMessage(value.trim() ? "Clé enregistrée sur cet appareil." : "Clé supprimée.");
-+      invalidateCache("home:manga-sections:v2");
++      invalidateCache("home:manga-sections:v1");
 +    } catch (error) { setMessage(error.message); }
 +  };
 +  return (
@@ -2911,6 +2911,54 @@ index c249e52..3600642 100644
              La détection reste une estimation locale et aucune information matérielle n'est envoyée.
            </p>
          </div>
+diff --git a/src/components/player/VideoPlayer.jsx b/src/components/player/VideoPlayer.jsx
+index 9f1a15c..665b4e8 100644
+--- a/src/components/player/VideoPlayer.jsx
++++ b/src/components/player/VideoPlayer.jsx
+@@ -539,6 +539,35 @@ export default function VideoPlayer({
+         }
+       };
+       art.on("document:mousemove", onDocumentMouseMove);
++
++      // Windows WebView2 peut laisser le curseur natif visible après le masquage
++      // des contrôles ArtPlayer. Le masquer explicitement après l'inactivité en plein écran.
++      let cursorHideTimer = null;
++      const restoreCursor = () => {
++        if (cursorHideTimer) clearTimeout(cursorHideTimer);
++        cursorHideTimer = null;
++        container.style.cursor = "";
++      };
++      const onContainerMouseMove = () => {
++        restoreCursor();
++        if (!(art.fullscreen || art.fullscreenWeb)) return;
++        cursorHideTimer = setTimeout(() => {
++          if ((art.fullscreen || art.fullscreenWeb) && !art.controls.show && !art.setting.show && !art.controls.isHover) {
++            container.style.cursor = "none";
++          }
++        }, 3200);
++      };
++      const onFullscreenChange = (on) => {
++        if (on) onContainerMouseMove();
++        else restoreCursor();
++      };
++      container.addEventListener("mousemove", onContainerMouseMove);
++      art.on("fullscreen", onFullscreenChange);
++      art.on("fullscreenWeb", onFullscreenChange);
++      art._cursorHideDispose = () => {
++        container.removeEventListener("mousemove", onContainerMouseMove);
++        restoreCursor();
++      };
+     }
+ 
+     return () => {
+@@ -562,6 +591,7 @@ export default function VideoPlayer({
+         }
+         teardownAudioBoost(art);
+         art._pauseHideDispose?.();
++        art._cursorHideDispose?.();
+         art._seekHud?.dispose?.();
+         art._decodeStop?.();
+         art.hls?.destroy?.();
 diff --git a/src/components/settings/PlaybackSection.jsx b/src/components/settings/PlaybackSection.jsx
 index 8d70d09..19a1834 100644
 --- a/src/components/settings/PlaybackSection.jsx
@@ -3078,7 +3126,7 @@ index 6ef7dbb..0f87c35 100644
        </div>
  
 diff --git a/src/pages/MangaHomePage.jsx b/src/pages/MangaHomePage.jsx
-index 6336e26..4cfccc0 100644
+index 6336e26..0b52a5f 100644
 --- a/src/pages/MangaHomePage.jsx
 +++ b/src/pages/MangaHomePage.jsx
 @@ -1,19 +1,21 @@
@@ -3099,7 +3147,8 @@ index 6336e26..4cfccc0 100644
  
  export default function MangaHomePage() {
    const { data, loading, error } = useCachedResource(
-     "home:manga-sections:v2",
+-    "home:manga-sections:v1",
++    "home:manga-sections:v2",
      getMangaHomeSections,
 -    10 * 60 * 1000
 +    10 * 60 * 1000,
@@ -3500,10 +3549,10 @@ index 0000000..2d250f9
 +}
 diff --git a/src/utils/mangaHome.mjs b/src/utils/mangaHome.mjs
 new file mode 100644
-index 0000000..d433314
+index 0000000..27abc62
 --- /dev/null
 +++ b/src/utils/mangaHome.mjs
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,49 @@
 +/** Les cartes du catalogue et celles de l'accueil peuvent employer image ou cover. */
 +export function mangaCards(value) {
 +  if (!Array.isArray(value)) return [];
@@ -3530,8 +3579,8 @@ index 0000000..d433314
 +}
 +
 +export function mangaHomeFromCatalog(value) {
-+  // Le catalogue de l’API est paginé. Garder les pages séparées donne plusieurs
-+  // rangées sur l’accueil, y compris quand /v1/manga/home n’est pas disponible.
++  // Le catalogue de l'API est paginé. Garder les pages séparées donne plusieurs
++  // rangées sur l'accueil, y compris quand /v1/manga/home n'est pas disponible.
 +  const pages = Array.isArray(value?.[0]) ? value : [value];
 +  const seen = new Set();
 +  const rows = pages.map((page, index) => {
@@ -3548,7 +3597,10 @@ index 0000000..d433314
 +    };
 +  }).filter((row) => row.items.length);
 +  const items = rows.flatMap((row) => row.items);
-+  return { hero: items.slice(0, 5), rows };
++  return {
++    hero: items.slice(0, 5),
++    rows,
++  };
 +}
 diff --git a/test/android-release-manifest.test.mjs b/test/android-release-manifest.test.mjs
 index 1c47ff0..da98936 100644
@@ -3567,10 +3619,10 @@ index 1c47ff0..da98936 100644
  
 diff --git a/test/manga-home.test.mjs b/test/manga-home.test.mjs
 new file mode 100644
-index 0000000..1d52309
+index 0000000..8077fdc
 --- /dev/null
 +++ b/test/manga-home.test.mjs
-@@ -0,0 +1,20 @@
+@@ -0,0 +1,34 @@
 +import test from "node:test";
 +import assert from "node:assert/strict";
 +import { mangaCards, mangaHomeFromCatalog, normalizeMangaHome } from "../src/utils/mangaHome.mjs";
@@ -3618,52 +3670,3 @@ index d778203..9420f9e 100644
      assert.ok(tauriPlatform[key], `tauri.${key}`);
      assert.equal(webPlatform[key], null, `web.${key}`);
    }
-
-diff --git a/src/components/player/VideoPlayer.jsx b/src/components/player/VideoPlayer.jsx
-index 9f1a15c..665b4e8 100644
---- a/src/components/player/VideoPlayer.jsx
-+++ b/src/components/player/VideoPlayer.jsx
-@@ -539,6 +539,35 @@ export default function VideoPlayer({
-         }
-       };
-       art.on("document:mousemove", onDocumentMouseMove);
-+
-+      // Windows WebView2 peut laisser le curseur natif visible après le masquage
-+      // des contrôles ArtPlayer. Le masquer explicitement après l'inactivité en plein écran.
-+      let cursorHideTimer = null;
-+      const restoreCursor = () => {
-+        if (cursorHideTimer) clearTimeout(cursorHideTimer);
-+        cursorHideTimer = null;
-+        container.style.cursor = "";
-+      };
-+      const onContainerMouseMove = () => {
-+        restoreCursor();
-+        if (!(art.fullscreen || art.fullscreenWeb)) return;
-+        cursorHideTimer = setTimeout(() => {
-+          if ((art.fullscreen || art.fullscreenWeb) && !art.controls.show && !art.setting.show && !art.controls.isHover) {
-+            container.style.cursor = "none";
-+          }
-+        }, 3200);
-+      };
-+      const onFullscreenChange = (on) => {
-+        if (on) onContainerMouseMove();
-+        else restoreCursor();
-+      };
-+      container.addEventListener("mousemove", onContainerMouseMove);
-+      art.on("fullscreen", onFullscreenChange);
-+      art.on("fullscreenWeb", onFullscreenChange);
-+      art._cursorHideDispose = () => {
-+        container.removeEventListener("mousemove", onContainerMouseMove);
-+        restoreCursor();
-+      };
-     }
- 
-     return () => {
-@@ -562,6 +591,7 @@ export default function VideoPlayer({
-         }
-         teardownAudioBoost(art);
-         art._pauseHideDispose?.();
-+        art._cursorHideDispose?.();
-         art._seekHud?.dispose?.();
-         art._decodeStop?.();
-         art.hls?.destroy?.();
